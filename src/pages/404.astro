@@ -1,24 +1,114 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="404 - Page Not Found | BRACODEV" lang="en">
+<BaseLayout
+  title="404 - Page Not Found | BRACODEV (BDEV)"
+  description="Error 404 — Route not found on BRACODEV (BDEV)."
+  lang="en"
+>
+  <meta slot="head" name="robots" content="noindex, follow" />
+
   <section class="error-page">
     <div class="error-content">
       <div class="error-code">404</div>
-      <h1 class="error-title">Page Not Found</h1>
-      <p class="error-text">The page you're looking for doesn't exist or has been moved.</p>
+      <h1 class="error-title" id="errorTitle">
+        Page Not Found
+      </h1>
+      <p class="error-text" id="errorText">
+        The page you're looking for doesn't exist or has been moved.
+      </p>
       <div class="error-actions">
-        <a href="/en" class="btn btn-primary">Go Home</a>
-        <a href="/en/portfolio" class="btn btn-outline">View Portfolio</a>
+        <a href="/en" class="btn btn-primary" id="errorHomeLink">
+          Go Home
+        </a>
+        <a href="/en/portfolio" class="btn btn-outline" id="errorPortfolioLink">
+          View Portfolio
+        </a>
+        <a href="/en/blog" class="btn btn-outline" id="errorBlogLink">
+          Read Blog
+        </a>
       </div>
     </div>
-    
-    <!-- Background effects -->
+
     <div class="error-orb error-orb-1"></div>
     <div class="error-orb error-orb-2"></div>
   </section>
 </BaseLayout>
+
+<script>
+  const localizedErrorDictionary = {
+    es: {
+      documentTitle: "404 - Página No Encontrada | BRACODEV (BDEV)",
+      heading: "Página No Encontrada",
+      message: "La ruta que buscas no existe o fue movida dentro de BRACODEV.",
+      homeLabel: "Ir al Inicio",
+      homeHref: "/es",
+      portfolioLabel: "Ver Portafolio",
+      portfolioHref: "/es/portfolio",
+      blogLabel: "Leer Blog",
+      blogHref: "/es/blog",
+    },
+    en: {
+      documentTitle: "404 - Page Not Found | BRACODEV (BDEV)",
+      heading: "Page Not Found",
+      message: "The page you're looking for doesn't exist or has been moved.",
+      homeLabel: "Go Home",
+      homeHref: "/en",
+      portfolioLabel: "View Portfolio",
+      portfolioHref: "/en/portfolio",
+      blogLabel: "Read Blog",
+      blogHref: "/en/blog",
+    },
+  };
+
+  function applyLocalizedErrorState() {
+    const requestedPathname = window.location.pathname.toLowerCase();
+    const browserLanguage = (navigator.language || "en").toLowerCase();
+
+    let activeLocale: "es" | "en" = "en";
+    if (requestedPathname.startsWith("/es")) {
+      activeLocale = "es";
+    } else if (requestedPathname.startsWith("/en")) {
+      activeLocale = "en";
+    } else if (browserLanguage.startsWith("es")) {
+      activeLocale = "es";
+    }
+
+    const activeCopy = localizedErrorDictionary[activeLocale];
+    document.documentElement.lang = activeLocale;
+    document.title = activeCopy.documentTitle;
+
+    const titleElement = document.getElementById("errorTitle");
+    const textElement = document.getElementById("errorText");
+    const homeLinkElement = document.getElementById(
+      "errorHomeLink",
+    ) as HTMLAnchorElement | null;
+    const portfolioLinkElement = document.getElementById(
+      "errorPortfolioLink",
+    ) as HTMLAnchorElement | null;
+    const blogLinkElement = document.getElementById(
+      "errorBlogLink",
+    ) as HTMLAnchorElement | null;
+
+    if (titleElement) titleElement.textContent = activeCopy.heading;
+    if (textElement) textElement.textContent = activeCopy.message;
+    if (homeLinkElement) {
+      homeLinkElement.textContent = activeCopy.homeLabel;
+      homeLinkElement.href = activeCopy.homeHref;
+    }
+    if (portfolioLinkElement) {
+      portfolioLinkElement.textContent = activeCopy.portfolioLabel;
+      portfolioLinkElement.href = activeCopy.portfolioHref;
+    }
+    if (blogLinkElement) {
+      blogLinkElement.textContent = activeCopy.blogLabel;
+      blogLinkElement.href = activeCopy.blogHref;
+    }
+  }
+
+  applyLocalizedErrorState();
+</script>
 
 <style>
   .error-page {
@@ -36,6 +126,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     text-align: center;
     position: relative;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .error-code {
@@ -60,7 +153,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 1.125rem;
     color: #a1a1aa;
     margin-bottom: 2rem;
-    max-width: 400px;
+    max-width: 440px;
   }
 
   .error-actions {
@@ -96,12 +189,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   @keyframes float {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(30px, -30px); }
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(30px, -30px);
+    }
   }
 
   @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
   }
 </style>

@@ -1,8 +1,6 @@
 ---
 import "../styles/global.css";
-
 import ContactModal from "../components/ContactModal.astro";
-// import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title: string;
@@ -15,14 +13,20 @@ interface Props {
   alternateUrl?: string;
 }
 
+const defaultDescriptions = {
+  es: "BRACODEV (BDEV) | Más de 16 años de experiencia en arquitectura de software y bases de datos, desarrollo full-stack, DevOps, cloud AWS, IA y auditoría de sistemas.",
+  en: "BRACODEV (BDEV) | 16+ years of experience in software & database architecture, full-stack development, DevOps, AWS cloud infrastructure, AI & systems auditing.",
+};
+
 const {
   title,
   lang = "en",
-  description = "Senior Fullstack Developer & DevOps Lead with 16+ years of experience. Building digital experiences with Laravel, Vue.js, Angular, AWS, and AI solutions.",
+  description = defaultDescriptions[lang],
   canonicalUrl,
   ogImage = "/hero.webp",
   ogType = "website",
   extraCss = "",
+  alternateUrl,
 } = Astro.props;
 
 const baseUrl = "https://bracodev.github.io";
@@ -36,27 +40,129 @@ const finalOgImage = ogImage.startsWith("http")
   : `${baseUrl}${ogImage}`;
 
 const otherLang = lang === "en" ? "es" : "en";
-const { alternateUrl } = Astro.props;
-// Build language-switch path
-let otherPath;
+
+let otherPath = `/${otherLang}`;
 if (alternateUrl) {
   otherPath = alternateUrl;
 } else if (currentPath.startsWith(`/${lang}/`)) {
-  otherPath = currentPath.replace(
-    `/${lang}/`,
-    `/${otherLang}/`,
-  );
+  otherPath = currentPath.replace(`/${lang}/`, `/${otherLang}/`);
 } else if (currentPath === `/${lang}`) {
-  otherPath = `/${otherLang}`;
-} else {
   otherPath = `/${otherLang}`;
 }
 
-var favicon = `${otherPath}/favicon-96x96.png?v=20261205`;
-var favicon_svg = `${otherPath}/favicon.svg?v=20261205`;
-var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
+const normalizedSuffix = currentPath.replace(/^\/(en|es)/, "");
+const alternateEsUrl = `${baseUrl}/es${normalizedSuffix}`;
+const alternateEnUrl = `${baseUrl}/en${normalizedSuffix}`;
 
+const structuredDataGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${baseUrl}/#website`,
+      url: `${baseUrl}/`,
+      name: "BRACODEV",
+      alternateName: ["BDEV", "bracodev"],
+      description: defaultDescriptions[lang],
+      publisher: { "@id": `${baseUrl}/#brand` },
+    },
+    {
+      "@type": ["Organization", "ProfessionalService"],
+      "@id": `${baseUrl}/#brand`,
+      name: "BRACODEV",
+      alternateName: ["BDEV", "bracodev"],
+      url: `${baseUrl}/`,
+      logo: `${baseUrl}/logo.webp`,
+      founder: { "@id": `${baseUrl}/#person` },
+      sameAs: [
+        "https://github.com/bracodev",
+        "https://linkedin.com/in/bracodev",
+      ],
+      knowsAbout: [
+        "Software Architecture",
+        "Database Architecture",
+        "Full-Stack Web Development",
+        "DevOps & Cloud Engineering",
+        "Systems Analysis & Design",
+        "Systems Auditing",
+        "AI Agents & Workflow Automation",
+        "PHP",
+        "Laravel",
+        "Node.js",
+        "Vue.js",
+        "Quasar Framework",
+        "Angular",
+        "Astro",
+        "MySQL",
+        "PostgreSQL",
+        "MongoDB",
+        "Redis",
+        "AWS",
+        "Docker",
+        "Linux",
+        "OpenCode",
+      ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Engineering & Architecture Services",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Software & Database Architecture",
+              description:
+                "Scalable SOLID/DDD system design, high-volume relational and NoSQL database modeling, query optimization, and legacy refactoring.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Full-Stack Application Development",
+              description:
+                "End-to-end web platforms, REST APIs, and reactive interfaces built with Laravel, Node.js, Vue 3, Angular, and Astro.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "DevOps, Cloud Infrastructure & Systems Auditing",
+              description:
+                "AWS architecture, Docker orchestration, CI/CD pipelines, Linux server hardening, observability, and technical security/performance audits.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "AI Integration & Developer Tooling",
+              description:
+                "Custom AI agent workflows, MCP integrations, OpenCode plugins/skills, and automated engineering pipelines.",
+            },
+          },
+        ],
+      },
+    },
+    {
+      "@type": "Person",
+      "@id": `${baseUrl}/#person`,
+      name: "BRACODEV",
+      alternateName: ["BDEV", "Brayan Rincón"],
+      jobTitle:
+        "Systems Engineer, Software & Database Architect, Full-Stack Developer & DevOps Lead",
+      worksFor: { "@id": `${baseUrl}/#brand` },
+      url: `${baseUrl}/`,
+      sameAs: [
+        "https://github.com/bracodev",
+        "https://linkedin.com/in/bracodev",
+      ],
+    },
+  ],
+};
 ---
+
 <!doctype html>
 <html lang={lang}>
   <head>
@@ -64,7 +170,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="Brayan Rincón" />
+    <meta name="author" content="BRACODEV (BDEV)" />
     <meta
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1"
@@ -72,7 +178,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     <link
       rel="icon"
       type="image/png"
-      href={favicon_svg}
+      href="/favicon-96x96.png?v=20261205"
       sizes="96x96"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205" />
@@ -85,7 +191,6 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     <meta name="apple-mobile-web-app-title" content="BDEV" />
     <link rel="manifest" href="/site.webmanifest?v=20261205" />
     <link rel="canonical" href={finalCanonicalUrl} />
-    <!-- <ClientRouter /> -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
@@ -95,32 +200,10 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <link rel="icon" type="image/png" href={favicon} sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205" />
-    <link rel="shortcut icon" href="/favicon.ico?v=20261205" />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href={favicon_ico}
-    />
-    <meta name="apple-mobile-web-app-title" content="BDEV" />
-    <link rel="manifest" href="/site.webmanifest?v=20261205" />
 
-    <link
-      rel="alternate"
-      hreflang="es"
-      href="https://bracodev.github.io/"
-    />
-    <link
-      rel="alternate"
-      hreflang="en"
-      href="https://bracodev.github.io/en/"
-    />
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href="https://bracodev.github.io/en/"
-    />
+    <link rel="alternate" hreflang="es" href={alternateEsUrl} />
+    <link rel="alternate" hreflang="en" href={alternateEnUrl} />
+    <link rel="alternate" hreflang="x-default" href={alternateEnUrl} />
 
     <link rel="preconnect" href="https://www.googletagmanager.com" />
     <script
@@ -151,44 +234,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
 
     <script
       type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": `${baseUrl}/#website`,
-            url: `${baseUrl}/`,
-            name: "BRACODEV",
-            description:
-              "Senior Fullstack Developer & DevOps Lead. Building digital experiences with Laravel, Vue.js, AWS, and AI.",
-            publisher: { "@id": `${baseUrl}/#organization` },
-          },
-          {
-            "@type": "Organization",
-            "@id": `${baseUrl}/#organization`,
-            name: "BRACODEV",
-            url: `${baseUrl}/`,
-            logo: `${baseUrl}/logo.webp`,
-            sameAs: [
-              "https://linkedin.com/in/bracodev",
-              "https://github.com/bracodev",
-            ],
-          },
-          {
-            "@type": "Person",
-            "@id": `${baseUrl}/#person`,
-            name: "Brayan Rincón",
-            alternateName: ["BRACODEV", "bracodev"],
-            jobTitle:
-              "Software Architect, DevOps Lead & Senior Full-Stack Developer",
-            url: `${baseUrl}/`,
-            sameAs: [
-              "https://linkedin.com/in/bracodev",
-              "https://github.com/bracodev",
-            ],
-          },
-        ],
-      })}
+      set:html={JSON.stringify(structuredDataGraph)}
     />
   </head>
   <body>
@@ -222,7 +268,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
             class="btn btn-primary nav-cta-btn"
             data-open-contact-modal
           >
-            Contact Me ↗
+            {lang === "en" ? "Contact Me ↗" : "Contáctame ↗"}
           </a>
           <button
             class="mobile-menu-btn"
@@ -252,43 +298,38 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
           {lang === "en" ? "Built with ☕ and code" : "Hecho con ☕ y código"}
         </p>
         <div class="footer-divider"></div>
-        <p class="footer-copyright">
-          © 2026 BRACODEV
-        </p>
+        <p class="footer-copyright">© 2026 BRACODEV (BDEV)</p>
       </div>
     </footer>
 
-    <!-- main.js loads GSAP dynamically -->
     <script is:inline src="/main.js"></script>
     <script>
-      // Mobile menu toggle
-      document.addEventListener('DOMContentLoaded', function() {
-        var menuBtn = document.getElementById('mobileMenuBtn');
-        var navLinks = document.getElementById('navLinks');
-        
-        if (menuBtn && navLinks) {
-          menuBtn.addEventListener('click', function() {
-            var isOpen = navLinks.classList.toggle('mobile-open');
-            menuBtn.classList.toggle('active');
-            menuBtn.setAttribute('aria-expanded', isOpen);
+      document.addEventListener("DOMContentLoaded", function () {
+        const menuBtn = document.getElementById("mobileMenuBtn");
+        const navLinks = document.getElementById("navLinks");
 
-            // Animate links with staggered delay
-            var links = navLinks.querySelectorAll('a');
+        if (menuBtn && navLinks) {
+          menuBtn.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("mobile-open");
+            menuBtn.classList.toggle("active");
+            menuBtn.setAttribute("aria-expanded", String(isOpen));
+
+            const links = navLinks.querySelectorAll("a");
             if (isOpen) {
-              links.forEach(function(link, index) {
-                link.style.animation = 'none';
-                link.offsetHeight; // Trigger reflow
-                link.style.animation = 'linkIn 0.3s ease-out ' + (index * 0.05) + 's both';
+              links.forEach(function (link, index) {
+                link.style.animation = "none";
+                link.offsetHeight;
+                link.style.animation =
+                  "linkIn 0.3s ease-out " + index * 0.05 + "s both";
               });
             }
           });
 
-          // Close menu when clicking a link
-          navLinks.querySelectorAll('a').forEach(function(link) {
-            link.addEventListener('click', function() {
-              navLinks.classList.remove('mobile-open');
-              menuBtn.classList.remove('active');
-              menuBtn.setAttribute('aria-expanded', 'false');
+          navLinks.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+              navLinks.classList.remove("mobile-open");
+              menuBtn.classList.remove("active");
+              menuBtn.setAttribute("aria-expanded", "false");
             });
           });
         }
@@ -329,14 +370,20 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
   }
 
   .footer::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 50%;
     transform: translateX(-50%);
     width: 200px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), var(--accent-purple), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--accent),
+      var(--accent-purple),
+      transparent
+    );
     opacity: 0.5;
   }
 

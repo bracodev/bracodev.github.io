@@ -1,0 +1,28 @@
+# BRACODEV (BDEV)
+
+> Ingeniero de Sistemas con más de 16 años de experiencia en arquitectura de software y bases de datos, desarrollo full-stack, DevOps, infraestructura cloud en AWS, soluciones con IA y auditoría de sistemas.
+
+## Identidad de Marca
+- **Marca Principal:** BRACODEV
+- **Alias Técnico:** BDEV / bracodev
+- **Idiomas:** Español (`/es`), Inglés (`/en`)
+
+## Qué Hacemos (Servicios y Especialidades)
+- **Arquitectura de Software y Bases de Datos:** Diseño de sistemas escalables (SOLID, DDD, arquitectura por capas), modelado y optimización de bases de datos de alto volumen (MySQL/Aurora, PostgreSQL, MongoDB, Redis, Typesense, Qdrant) y refactorización de sistemas críticos.
+- **Desarrollo Full-Stack:** Construcción de aplicaciones web, plataformas SaaS, paneles administrativos y APIs RESTful de alto rendimiento.
+- **DevOps e Infraestructura Cloud:** Diseño, despliegue, automatización y optimización de costos/rendimiento en AWS (EC2, RDS, S3, Lambda, SES, SQS, EventBridge), contenedores Docker, Nginx, Linux y pipelines CI/CD.
+- **Integración de IA y Tooling para Desarrolladores:** Orquestación de agentes de IA, servidores MCP, desarrollo de plugins, skills y comandos para OpenCode (`bdev-*`) y automatización de flujos de ingeniería.
+- **Análisis, Diseño y Auditoría de Sistemas:** Evaluación técnica, auditoría de rendimiento/seguridad y diagnóstico arquitectónico.
+
+## Stack Tecnológico
+- **Backend:** PHP 8.x, Laravel, Node.js, Java Spring Boot
+- **Frontend:** Vue 3, Quasar Framework, Angular, Astro, Tailwind CSS, JavaScript / TypeScript
+- **Bases de Datos y Búsqueda:** MySQL, AWS Aurora, PostgreSQL, MongoDB, Redis, Typesense, Qdrant
+- **Cloud y DevOps:** AWS, Docker, Docker Compose, Nginx, GitLab CI/CD, GitHub Actions, Linux
+
+## Navegación del Sitio
+- [Inicio Español](https://bracodev.github.io/es): Perfil técnico, stack, servicios e IA.
+- [Home English](https://bracodev.github.io/en): Technical profile, stack, services, and AI.
+- [Portafolio](https://bracodev.github.io/es/portfolio): Proyectos y arquitecturas implementadas.
+- [Blog Técnico](https://bracodev.github.io/es/blog): Artículos sobre arquitectura escalable, bases de datos y desarrollo.
+- [GitHub](https://github.com/bracodev): Repositorios open-source, extensiones `bdev-*` y gists técnicos.

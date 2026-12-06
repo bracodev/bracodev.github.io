@@ -15,6 +15,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14",
+    "astro-seo": "^1.2.0",
     "firebase": "^13.4.0"
   }
 }

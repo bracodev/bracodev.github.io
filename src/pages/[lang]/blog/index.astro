@@ -1,73 +1,249 @@
 ---
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 export function getStaticPaths() {
-  return [
-    { params: { lang: 'en' } },
-    { params: { lang: 'es' } },
-  ];
+  return [{ params: { lang: "en" } }, { params: { lang: "es" } }];
 }
 
-const { lang } = Astro.params;
+const currentLocale = (Astro.params.lang === "es" ? "es" : "en") as "en" | "es";
 
-const posts = (await getCollection('blog'))
-  .filter(post => !post.data.draft && post.data.lang === lang)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const blogCopy = {
+  en: {
+    pageTitle:
+      "Tech Blog | BRACODEV (BDEV) — SOLID Architecture, Databases, DevOps & AI",
+    pageDescription:
+      "Technical articles by BRACODEV (BDEV) on scalable SOLID software architecture, high-volume database optimization, AWS cloud infrastructure, DevOps, and AI engineering.",
+    eyebrow: "ENGINEERING ARTICLES",
+    heading: "BRACODEV Tech Blog",
+    subtitle:
+      "Deep dives into scalable SOLID architectures, relational & NoSQL database performance, AWS cloud infrastructure, DevOps automation, and AI tooling.",
+    searchPlaceholder: "Search articles by topic or tag...",
+    allTag: "All",
+    readMore: "Read Article →",
+    emptyMessage: "No technical articles published in this language yet.",
+    minutesLabel: "min read",
+  },
+  es: {
+    pageTitle:
+      "Blog Técnico | BRACODEV (BDEV) — Arquitectura SOLID, Bases de Datos, DevOps e IA",
+    pageDescription:
+      "Artículos técnicos de BRACODEV (BDEV) sobre arquitectura de software escalable SOLID, optimización de bases de datos de alto volumen, infraestructura AWS, DevOps e ingeniería con IA.",
+    eyebrow: "ARTÍCULOS DE INGENIERÍA",
+    heading: "Blog Técnico BRACODEV",
+    subtitle:
+      "Análisis profundos sobre arquitectura escalable SOLID, rendimiento en bases de datos relacionales y NoSQL, infraestructura cloud en AWS, automatización DevOps y herramientas de IA.",
+    searchPlaceholder: "Buscar artículos por tema o etiqueta...",
+    allTag: "Todos",
+    readMore: "Leer Artículo →",
+    emptyMessage: "Aún no hay artículos técnicos publicados en este idioma.",
+    minutesLabel: "min de lectura",
+  },
+}[currentLocale];
 
-const formatDate = (date: Date) => {
-  return date.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
+let rawBlogEntries = [];
+try {
+  rawBlogEntries = await getCollection("blog");
+} catch {
+  rawBlogEntries = [];
+}
+
+const localizedArticles = rawBlogEntries
+  .filter((entry) => {
+    const rawIdentifier = entry.data.slug || entry.id || "";
+    const entryLang =
+      entry.data.lang || (rawIdentifier.startsWith("es/") ? "es" : "en");
+    const isDraft = Boolean(entry.data.draft);
+    return entryLang === currentLocale && !isDraft;
+  })
+  .sort((firstEntry, secondEntry) => {
+    const firstDate = new Date(firstEntry.data.pubDate || 0).valueOf();
+    const secondDate = new Date(secondEntry.data.pubDate || 0).valueOf();
+    return secondDate - firstDate;
+  })
+  .map((entry) => {
+    const rawIdentifier = entry.data.slug || entry.id || "";
+    const cleanSlug = rawIdentifier
+      .replace(/^(en|es)\//, "")
+      .replace(/\.(md|mdx)$/, "");
+    const rawDate = entry.data.pubDate;
+    const formattedDate = rawDate
+      ? new Date(rawDate).toLocaleDateString(
+          currentLocale === "es" ? "es-ES" : "en-US",
+          {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          },
+        )
+      : "";
+    const wordCount = (entry.body || "").split(/\s+/).filter(Boolean).length;
+    const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 220));
+    const resolvedCover =
+      entry.data.image ||
+      entry.data.coverImage ||
+      entry.data.heroImage ||
+      entry.data.cover ||
+      "";
+    const coverSrc =
+      typeof resolvedCover === "string"
+        ? resolvedCover
+        : resolvedCover?.src || "";
+
+    return {
+      slug: cleanSlug,
+      href: `/${currentLocale}/blog/${cleanSlug}`,
+      title: entry.data.title,
+      description: entry.data.description || "",
+      coverSrc,
+      formattedDate,
+      isoDate: rawDate ? new Date(rawDate).toISOString() : undefined,
+      tags: Array.isArray(entry.data.tags) ? entry.data.tags : [],
+      readingTimeMinutes,
+    };
   });
-};
 
-const t = {
-  en: { title: 'Blog', subtitle: 'Technical articles, tutorials, and insights', noPosts: 'No posts yet. Check back soon!' },
-  es: { title: 'Blog', subtitle: 'Artículos técnicos, tutoriales e información', noPosts: 'Aún no hay posts. ¡Vuelve pronto!' }
-}[lang as keyof typeof en] || { title: 'Blog', subtitle: '', noPosts: '' };
+const uniqueTags = Array.from(
+  new Set(localizedArticles.flatMap((article) => article.tags)),
+);
+
+const blogStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  name: blogCopy.heading,
+  description: blogCopy.pageDescription,
+  url: `https://bracodev.github.io/${currentLocale}/blog`,
+  inLanguage: currentLocale,
+  publisher: {
+    "@type": "Organization",
+    name: "BRACODEV",
+    alternateName: "BDEV",
+    url: "https://bracodev.github.io/",
+  },
+  blogPost: localizedArticles.map((article) => ({
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.description,
+    image: article.coverSrc
+      ? article.coverSrc.startsWith("http")
+        ? article.coverSrc
+        : `https://bracodev.github.io${article.coverSrc}`
+      : undefined,
+    url: `https://bracodev.github.io${article.href}`,
+    datePublished: article.isoDate,
+    author: {
+      "@type": "Organization",
+      name: "BRACODEV",
+    },
+  })),
+};
 ---
 
-<BaseLayout title="Blog | BRACODEV" {lang}>
+<BaseLayout
+  title={blogCopy.pageTitle}
+  description={blogCopy.pageDescription}
+  ogType="website"
+  lang={currentLocale}
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(blogStructuredData)}
+  />
   <section class="blog-hero">
-    <div class="container">
-      <h1 class="blog-title">{t.title}</h1>
-      <p class="blog-subtitle">{t.subtitle}</p>
+    <div class="blog-orb blog-orb-1"></div>
+    <div class="blog-orb blog-orb-2"></div>
+    <div class="container blog-hero-inner">
+      <span class="blog-eyebrow">{blogCopy.eyebrow}</span>
+      <h1 class="blog-title">{blogCopy.heading}</h1>
+      <p class="blog-subtitle">{blogCopy.subtitle}</p>
+
+      <div class="blog-controls">
+        <input
+          type="search"
+          id="blogSearchInput"
+          class="blog-search-input"
+          placeholder={blogCopy.searchPlaceholder}
+          aria-label={blogCopy.searchPlaceholder}
+        />
+
+        {uniqueTags.length > 0 && (
+          <div class="blog-tags-bar" id="blogTagsBar">
+            <button type="button" class="blog-tag-btn active" data-tag="all">
+              {blogCopy.allTag}
+            </button>
+            {uniqueTags.map((tag) => (
+              <button
+                type="button"
+                class="blog-tag-btn"
+                data-tag={tag.toLowerCase()}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   </section>
 
-  <section class="blog-posts">
+  <section class="blog-list-section">
     <div class="container">
-      {posts.length === 0 ? (
-        <p class="no-posts">{t.noPosts}</p>
+      {localizedArticles.length === 0 ? (
+        <div class="blog-empty-card">
+          <p>{blogCopy.emptyMessage}</p>
+        </div>
       ) : (
-        <div class="posts-grid">
-          {posts.map((post) => (
-            <article class="post-card">
-              <a href={`/${lang}/blog/${post.data.slug}`} class="post-link">
-                {post.data.heroImage && (
-                  <div class="post-image">
-                    <img src={`/${post.data.heroImage}`} alt={post.data.title} />
+        <div class="blog-grid" id="blogArticlesGrid">
+          {localizedArticles.map((article) => (
+            <article
+              class="blog-card"
+              data-title={article.title.toLowerCase()}
+              data-description={article.description.toLowerCase()}
+              data-tags={article.tags.map((tag) => tag.toLowerCase()).join(",")}
+            >
+              {article.coverSrc && (
+                <a href={article.href} class="blog-card-cover-link">
+                  <img
+                    src={article.coverSrc}
+                    alt={article.title}
+                    class="blog-card-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
+
+              <div class="blog-card-body">
+                <div class="blog-card-meta">
+                  {article.formattedDate && (
+                    <time datetime={article.isoDate}>
+                      {article.formattedDate}
+                    </time>
+                  )}
+                  <span>·</span>
+                  <span>
+                    {article.readingTimeMinutes} {blogCopy.minutesLabel}
+                  </span>
+                </div>
+
+                <h2 class="blog-card-title">
+                  <a href={article.href}>{article.title}</a>
+                </h2>
+
+                <p class="blog-card-description">{article.description}</p>
+
+                {article.tags.length > 0 && (
+                  <div class="blog-card-tags">
+                    {article.tags.map((tag) => (
+                      <span class="blog-pill">{tag}</span>
+                    ))}
                   </div>
                 )}
-                <div class="post-content">
-                  <div class="post-meta">
-                    <time datetime={post.data.pubDate.toISOString()}>
-                      {formatDate(post.data.pubDate)}
-                    </time>
-                    {post.data.tags.length > 0 && (
-                      <span class="post-tags">
-                        {post.data.tags.slice(0, 2).map(tag => (
-                          <span class="tag">{tag}</span>
-                        ))}
-                      </span>
-                    )}
-                  </div>
-                  <h2 class="post-title">{post.data.title}</h2>
-                  <p class="post-description">{post.data.description}</p>
-                </div>
-              </a>
+
+                <a href={article.href} class="blog-card-link">
+                  {blogCopy.readMore}
+                </a>
+              </div>
             </article>
           ))}
         </div>
@@ -76,103 +252,279 @@ const t = {
   </section>
 </BaseLayout>
 
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById(
+      "blogSearchInput",
+    ) as HTMLInputElement | null;
+    const tagButtons =
+      document.querySelectorAll<HTMLButtonElement>(".blog-tag-btn");
+    const articleCards = document.querySelectorAll<HTMLElement>(".blog-card");
+
+    let selectedTag = "all";
+
+    function filterBlogArticles() {
+      const searchQuery = (searchInput?.value || "").trim().toLowerCase();
+
+      articleCards.forEach((card) => {
+        const cardTitle = card.dataset.title || "";
+        const cardDescription = card.dataset.description || "";
+        const cardTags = (card.dataset.tags || "").split(",").filter(Boolean);
+
+        const matchesQuery =
+          searchQuery === "" ||
+          cardTitle.includes(searchQuery) ||
+          cardDescription.includes(searchQuery) ||
+          cardTags.some((tag) => tag.includes(searchQuery));
+
+        const matchesTag =
+          selectedTag === "all" || cardTags.includes(selectedTag);
+
+        card.style.display = matchesQuery && matchesTag ? "flex" : "none";
+      });
+    }
+
+    searchInput?.addEventListener("input", filterBlogArticles);
+
+    tagButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        tagButtons.forEach((btn) => btn.classList.remove("active"));
+        button.classList.add("active");
+        selectedTag = button.dataset.tag || "all";
+        filterBlogArticles();
+      });
+    });
+  });
+</script>
+
 <style>
   .blog-hero {
-    padding-top: 120px;
-    padding-bottom: 3rem;
+    position: relative;
+    padding: 8rem 1rem 3.5rem;
+    background: #09090b;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .blog-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+  }
+
+  .blog-orb-1 {
+    width: 360px;
+    height: 360px;
+    background: rgba(34, 211, 238, 0.12);
+    top: -80px;
+    left: 5%;
+  }
+
+  .blog-orb-2 {
+    width: 320px;
+    height: 320px;
+    background: rgba(168, 85, 247, 0.12);
+    bottom: -100px;
+    right: 5%;
+  }
+
+  .blog-hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 840px;
+    margin: 0 auto;
     text-align: center;
-    background: linear-gradient(180deg, #112124 0%, #09090b 100%);
+  }
+
+  .blog-eyebrow {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: #22d3ee;
+    margin-bottom: 0.75rem;
   }
 
   .blog-title {
-    font-size: 3rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 800;
+    color: #fafafa;
+    margin-bottom: 1rem;
   }
 
   .blog-subtitle {
-    font-size: 1.125rem;
-    color: var(--text-muted);
+    color: #a1a1aa;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    margin-bottom: 2rem;
   }
 
-  .blog-posts {
-    padding: 3rem 0 5rem;
+  .blog-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
   }
 
-  .posts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 2rem;
-  }
-
-  .post-card {
-    background: var(--bg-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 20px;
-    overflow: hidden;
-    transition: all 0.4s;
-  }
-
-  .post-card:hover {
-    transform: translateY(-8px);
-    border-color: var(--accent);
-  }
-
-  .post-link {
-    text-decoration: none;
-    color: inherit;
-    display: block;
-  }
-
-  .post-image {
+  .blog-search-input {
     width: 100%;
-    height: 200px;
-    overflow: hidden;
+    max-width: 520px;
+    padding: 0.75rem 1rem;
+    background: #18181b;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #fafafa;
+    font-size: 0.9375rem;
+    outline: none;
+    transition: border-color 0.2s;
   }
 
-  .post-image img {
+  .blog-search-input:focus {
+    border-color: #22d3ee;
+  }
+
+  .blog-tags-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .blog-tag-btn {
+    padding: 0.375rem 0.875rem;
+    background: #18181b;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: #a1a1aa;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .blog-tag-btn:hover,
+  .blog-tag-btn.active {
+    border-color: #22d3ee;
+    color: #22d3ee;
+  }
+
+  .blog-list-section {
+    padding: 4rem 1rem 6rem;
+    background: #09090b;
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .blog-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #18181b;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+  }
+
+  .blog-card:hover {
+    transform: translateY(-4px);
+    border-color: #22d3ee;
+  }
+
+  .blog-card-cover-link {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    background: #09090b;
+  }
+
+  .blog-card-cover {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.3s ease;
   }
 
-  .post-content {
-    padding: 1.5rem;
+  .blog-card:hover .blog-card-cover {
+    transform: scale(1.03);
   }
 
-  .post-meta {
+  .blog-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.75rem;
+    flex-grow: 1;
+  }
+
+  .blog-card-meta {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
+    gap: 0.5rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    color: #a1a1aa;
   }
 
-  .tag {
-    padding: 0.25rem 0.5rem;
-    background: var(--accent-dim);
-    border-radius: 4px;
-    color: var(--accent);
+  .blog-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .blog-card-title a {
+    color: #fafafa;
+    text-decoration: none;
+  }
+
+  .blog-card-title a:hover {
+    color: #22d3ee;
+  }
+
+  .blog-card-description {
+    color: #a1a1aa;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+
+  .blog-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .blog-pill {
+    padding: 0.2rem 0.6rem;
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: 6px;
+    color: #22d3ee;
+    font-family: "JetBrains Mono", monospace;
     font-size: 0.75rem;
   }
 
-  .post-title {
-    font-size: 1.25rem;
+  .blog-card-link {
+    color: #22d3ee;
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
+    text-decoration: none;
+    margin-top: 0.25rem;
   }
 
-  .post-description {
-    font-size: 0.9375rem;
-    color: var(--text-secondary);
-  }
-
-  .no-posts {
+  .blog-empty-card {
     text-align: center;
-    color: var(--text-muted);
-    padding: 3rem;
+    padding: 3rem 1.5rem;
+    background: #18181b;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: #a1a1aa;
   }
 </style>

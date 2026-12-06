@@ -1,78 +1,120 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const langs = ['en', 'es'];
-  
+  const posts = await getCollection("blog");
+  const langs = ["en", "es"];
+
   const paths = [];
   for (const lang of langs) {
-    const langPosts = posts.filter(post => post.data.lang === lang);
+    const langPosts = posts.filter(
+      (post) => post.data.lang === lang && !post.data.draft,
+    );
     for (const post of langPosts) {
+      const resolvedSlug =
+        post.data.slug ||
+        post.id.replace(/^(en|es)\//, "").replace(/\.(md|mdx)$/, "");
       paths.push({
-        params: { lang, slug: post.data.slug },
-        props: { post }
+        params: { lang, slug: resolvedSlug },
+        props: { post, resolvedSlug },
       });
     }
   }
   return paths;
 }
 
-const { post } = Astro.props;
-const lang = Astro.params.lang as 'en' | 'es';
+const { post, resolvedSlug } = Astro.props;
+const lang = Astro.params.lang as "en" | "es";
 const { Content } = await render(post);
 
 const formatDate = (date: Date) => {
-  return date.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
+  return date.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
 };
 
 const t = {
-  en: { back: '← Back to Blog' },
-  es: { back: '← Volver al Blog' }
+  en: { back: "← Back to Blog" },
+  es: { back: "← Volver al Blog" },
 };
 
-const otherLang = lang === 'en' ? 'es' : 'en';
+const otherLang = lang === "en" ? "es" : "en";
 
-// Get translated post if exists
-const allPosts = await getCollection('blog');
-const translatedPost = allPosts.find(p => 
-  p.data.lang === otherLang && 
-  p.data.translationGroup === post.data.translationGroup
+const allPosts = await getCollection("blog");
+const translatedPost = allPosts.find(
+  (p) =>
+    p.data.lang === otherLang &&
+    Boolean(post.data.translationGroup) &&
+    p.data.translationGroup === post.data.translationGroup,
 );
-const translatedSlug = translatedPost?.data.slug;
+const translatedSlug =
+  translatedPost?.data.slug ||
+  translatedPost?.id?.replace(/^(en|es)\//, "").replace(/\.(md|mdx)$/, "");
 
-const otherLangPage = translatedSlug 
+const otherLangPage = translatedSlug
   ? `/${otherLang}/blog/${translatedSlug}`
   : `/${otherLang}/blog`;
+
+const tags = Array.isArray(post.data.tags) ? post.data.tags : [];
+
+const articleStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: post.data.title,
+  description: post.data.description || "",
+  datePublished: post.data.pubDate.toISOString(),
+  inLanguage: lang,
+  keywords: tags.join(", "),
+  url: `https://bracodev.github.io/${lang}/blog/${resolvedSlug}`,
+  author: {
+    "@type": "Organization",
+    name: "BRACODEV",
+    alternateName: "BDEV",
+    url: "https://bracodev.github.io/",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "BRACODEV",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://bracodev.github.io/logo.webp",
+    },
+  },
+};
 ---
 
-<BaseLayout 
-  title={`${post.data.title} | BRACODEV`} 
-  lang={lang} 
+<BaseLayout
+  title={`${post.data.title} | BRACODEV (BDEV)`}
+  lang={lang}
   description={post.data.description}
+  ogType="article"
   alternateUrl={otherLangPage}
 >
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(articleStructuredData)}
+  />
   <article class="blog-post">
     <header class="post-header">
       <div class="container">
-        <a href={`/${lang}/blog`} class="back-link">{t[lang].back}</a>
-        
+        <a href={`/${lang}/blog`} class="back-link">
+          {t[lang].back}
+        </a>
+
         <div class="post-meta">
           <time datetime={post.data.pubDate.toISOString()}>
             {formatDate(post.data.pubDate)}
           </time>
         </div>
-        
+
         <h1 class="post-title">{post.data.title}</h1>
-        
-        {post.data.tags.length > 0 && (
+
+        {tags.length > 0 && (
           <div class="post-tags">
-            {post.data.tags.map(tag => (
+            {tags.map((tag) => (
               <span class="tag">{tag}</span>
             ))}
           </div>
@@ -89,7 +131,6 @@ const otherLangPage = translatedSlug
 </BaseLayout>
 
 <style>
-
   .post-header {
     padding-top: 8rem;
     padding-bottom: 5rem;
@@ -123,6 +164,7 @@ const otherLangPage = translatedSlug
     display: flex;
     justify-content: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
 
   .tag {
