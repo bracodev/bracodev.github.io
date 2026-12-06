@@ -3,7 +3,8 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://bracodev.github.io',
-  base: '/bracodev',
+  base: '/',
+  base: '/',
   output: 'static',
   trailingSlash: 'never',
   server: {

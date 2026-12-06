@@ -47,8 +47,8 @@ const translatedPost = allPosts.find(p =>
 const translatedSlug = translatedPost?.data.slug;
 
 const otherLangPage = translatedSlug 
-  ? `/bracodev/${otherLang}/blog/${translatedSlug}`
-  : `/bracodev/${otherLang}/blog`;
+  ? `/${otherLang}/blog/${translatedSlug}`
+  : `/${otherLang}/blog`;
 ---
 
 <BaseLayout 
@@ -60,7 +60,7 @@ const otherLangPage = translatedSlug
   <article class="blog-post">
     <header class="post-header">
       <div class="container">
-        <a href={`/bracodev/${lang}/blog`} class="back-link">{t[lang].back}</a>
+        <a href={`/${lang}/blog`} class="back-link">{t[lang].back}</a>
         
         <div class="post-meta">
           <time datetime={post.data.pubDate.toISOString()}>

@@ -1,5 +1,5 @@
 /**
- * Loading screen for /bracodev/ redirect
+ * Loading screen for root redirect
  * Shows loading animation then redirects to language page
  */
 
@@ -9,7 +9,7 @@
   var lang = userLang.startsWith('es') ? 'es' : 'en';
   
   // Target URL
-  var targetUrl = '/bracodev/' + lang;
+  var targetUrl = '/' + lang;
   
   // Minimum loading time to show animation (1.5 seconds)
   var minLoadTime = 1500;

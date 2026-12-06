@@ -37,7 +37,7 @@ All pages use dynamic `[lang]` routing with `/bracodev/{en,es}/` prefix:
 ### Links Pattern
 
 All internal links MUST include the language prefix:
-- ✅ `/bracodev/en/portfolio`
+- ✅ `/en/portfolio`
 - ❌ `/portfolio` (missing language)
 
 ## Stack

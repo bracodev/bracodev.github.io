@@ -20,14 +20,14 @@ const {
   lang = "en",
   description = "Senior Fullstack Developer & DevOps Lead with 16+ years of experience. Building digital experiences with Laravel, Vue.js, Angular, AWS, and AI solutions.",
   canonicalUrl,
-  ogImage = "/bracodev/hero.webp",
+  ogImage = "/hero.webp",
   ogType = "website",
   extraCss = "",
 } = Astro.props;
 
-const baseUrl = "https://bracodev.github.io/bracodev";
+const baseUrl = "https://bracodev.github.io";
 const currentPath = Astro.url.pathname;
-const langPath = `/bracodev/${lang}`;
+const langPath = `/${lang}`;
 const finalCanonicalUrl = canonicalUrl
   ? `${baseUrl}${canonicalUrl}`
   : `${baseUrl}${currentPath}`;
@@ -41,15 +41,15 @@ const { alternateUrl } = Astro.props;
 let otherPath;
 if (alternateUrl) {
   otherPath = alternateUrl;
-} else if (currentPath.startsWith(`/bracodev/${lang}/`)) {
+} else if (currentPath.startsWith(`/${lang}/`)) {
   otherPath = currentPath.replace(
-    `/bracodev/${lang}/`,
-    `/bracodev/${otherLang}/`,
+    `/${lang}/`,
+    `/${otherLang}/`,
   );
-} else if (currentPath === `/bracodev/${lang}`) {
-  otherPath = `/bracodev/${otherLang}`;
+} else if (currentPath === `/${lang}`) {
+  otherPath = `/${otherLang}`;
 } else {
-  otherPath = `/bracodev/${otherLang}`;
+  otherPath = `/${otherLang}`;
 }
 
 var favicon = `${otherPath}/favicon-96x96.png?v=20261205`;
@@ -109,17 +109,17 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     <link
       rel="alternate"
       hreflang="es"
-      href="https://bracodev.github.io/bracodev/"
+      href="https://bracodev.github.io/"
     />
     <link
       rel="alternate"
       hreflang="en"
-      href="https://bracodev.github.io/bracodev/en/"
+      href="https://bracodev.github.io/en/"
     />
     <link
       rel="alternate"
       hreflang="x-default"
-      href="https://bracodev.github.io/bracodev/en/"
+      href="https://bracodev.github.io/en/"
     />
 
     <link rel="preconnect" href="https://www.googletagmanager.com" />
@@ -147,7 +147,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
       rel="stylesheet"
     />
 
-    {extraCss && <link rel="stylesheet" href={`/bracodev${extraCss}`} />}
+    {extraCss && <link rel="stylesheet" href={extraCss} />}
 
     <script
       type="application/ld+json"
@@ -195,10 +195,10 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     <header class="navbar" id="navbar">
       <div class="container navbar-inner">
         <a href={langPath} class="logo">
-          <img src="/bracodev/logo.webp" alt="BRACODEV" width="140" />
+          <img src="/logo.webp" alt="BRACODEV" width="140" />
         </a>
 
-        <nav class="nav-links" aria-label="Main navigation">
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
           <a href={`${langPath}#about`}>
             {lang === "en" ? "About" : "Sobre Mí"}
           </a>
@@ -213,7 +213,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
           <a href={`${langPath}/blog`}>{lang === "en" ? "Blog" : "Blog"}</a>
         </nav>
 
-        <div style="display: flex; align-items: center; gap: 1rem;">
+        <div class="mobile-menu-actions">
           <a href={otherPath} class="lang-btn">
             {otherLang.toUpperCase()}
           </a>
@@ -224,17 +224,18 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
           >
             Contact Me ↗
           </a>
+          <button
+            class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="navLinks"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
-
-        <button
-          class="mobile-menu-btn"
-          aria-label="Toggle menu"
-          aria-expanded="false"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
       </div>
     </header>
 
@@ -243,21 +244,56 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     </main>
 
     <footer class="footer">
-      <div class="container footer-inner">
-        <a href={langPath}>
-          <img src="/bracodev/logo.webp" alt="BRACODEV" width="80" />
+      <div class="footer-content">
+        <a href={langPath} class="footer-logo">
+          <img src="/logo.webp" alt="BRACODEV" width="80" />
         </a>
-        <p style="color: var(--text-muted); font-size: 0.8125rem;">
-          {lang === "en" ? "Built with ☕ and code." : "Hecho con ☕ y código."}
+        <p class="footer-tagline">
+          {lang === "en" ? "Built with ☕ and code" : "Hecho con ☕ y código"}
         </p>
-        <p style="text-align: right; color: var(--text-muted); font-size: 0.8125rem;">
-          © 2026 BRACODEV. All rights reserved.
+        <div class="footer-divider"></div>
+        <p class="footer-copyright">
+          © 2026 BRACODEV
         </p>
       </div>
     </footer>
 
     <!-- main.js loads GSAP dynamically -->
-    <script is:inline src="/bracodev/main.js"></script>
+    <script is:inline src="/main.js"></script>
+    <script>
+      // Mobile menu toggle
+      document.addEventListener('DOMContentLoaded', function() {
+        var menuBtn = document.getElementById('mobileMenuBtn');
+        var navLinks = document.getElementById('navLinks');
+        
+        if (menuBtn && navLinks) {
+          menuBtn.addEventListener('click', function() {
+            var isOpen = navLinks.classList.toggle('mobile-open');
+            menuBtn.classList.toggle('active');
+            menuBtn.setAttribute('aria-expanded', isOpen);
+
+            // Animate links with staggered delay
+            var links = navLinks.querySelectorAll('a');
+            if (isOpen) {
+              links.forEach(function(link, index) {
+                link.style.animation = 'none';
+                link.offsetHeight; // Trigger reflow
+                link.style.animation = 'linkIn 0.3s ease-out ' + (index * 0.05) + 's both';
+              });
+            }
+          });
+
+          // Close menu when clicking a link
+          navLinks.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function() {
+              navLinks.classList.remove('mobile-open');
+              menuBtn.classList.remove('active');
+              menuBtn.setAttribute('aria-expanded', 'false');
+            });
+          });
+        }
+      });
+    </script>
     <slot name="extra-scripts" />
     <ContactModal lang={lang} />
   </body>
@@ -282,5 +318,58 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
   .lang-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
+  }
+
+  .footer {
+    padding: 3rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-primary);
+    position: relative;
+  }
+
+  .footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent-purple), transparent);
+    opacity: 0.5;
+  }
+
+  .footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    display: block;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+
+  .footer-logo:hover {
+    opacity: 1;
+  }
+
+  .footer-tagline {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .footer-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .footer-copyright {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    opacity: 0.6;
   }
 </style>
