@@ -1,12 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
   <title>BRACODEV | Loading...</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  >
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="icon"
+    type="image/png"
+    href="/favicon-96x96.png?v=20261205"
+    sizes="96x96"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="/favicon.svg?v=20261205"
+  />
+  <link
+    rel="shortcut icon"
+    href="/favicon.ico?v=20261205"
+  />
+  <link
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="/apple-touch-icon.png?v=20261205"
+  />
+  <meta
+    name="apple-mobile-web-app-title"
+    content="BDEV"
+  />
+  <link
+    rel="manifest"
+    href="/site.webmanifest?v=20261205"
+  />
   <style>
     :root {
       --bg-primary: #09090b;
@@ -130,59 +173,95 @@
     }
 
     @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
     }
 
     @keyframes progress {
-      0% { width: 0%; }
-      100% { width: 100%; }
+      0% {
+        width: 0%;
+      }
+
+      100% {
+        width: 100%;
+      }
     }
 
     @keyframes float {
-      0%, 100% { transform: translate(0, 0); }
-      50% { transform: translate(20px, -20px); }
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      50% {
+        transform: translate(20px, -20px);
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
 
   <div class="loading-container">
-    <img src="/bracodev/logo.webp" alt="BRACODEV" class="loading-logo">
-    
+    <img
+      src="/bracodev/logo.webp"
+      alt="BRACODEV"
+      class="loading-logo"
+    >
+
     <div class="loader">
       <div class="loader-ring"></div>
       <div class="loader-ring"></div>
       <div class="loader-ring"></div>
     </div>
-    
+
     <p class="loading-text">Loading...</p>
-    
+
     <div class="loading-progress">
       <div class="loading-progress-bar"></div>
     </div>
   </div>
 
   <script>
-    (function() {
+    (function () {
       var userLang = navigator.language || navigator.userLanguage;
       var lang = userLang.startsWith('es') ? 'es' : 'en';
       var targetUrl = '/bracodev/' + lang;
       var minLoadTime = 1500;
       var startTime = Date.now();
-      
+
       function tryRedirect() {
         var elapsed = Date.now() - startTime;
         if (elapsed >= minLoadTime) {
@@ -191,7 +270,7 @@
           setTimeout(tryRedirect, minLoadTime - elapsed);
         }
       }
-      
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', tryRedirect);
       } else {
@@ -200,4 +279,5 @@
     })();
   </script>
 </body>
+
 </html>
