@@ -213,7 +213,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
           <a href={`${langPath}/blog`}>{lang === "en" ? "Blog" : "Blog"}</a>
         </nav>
 
-        <div class="mobile-menu-actions">
+        <div class="mobile-menu-actions" style="gap: 1rem;">
           <a href={otherPath} class="lang-btn">
             {otherLang.toUpperCase()}
           </a>
@@ -313,6 +313,7 @@ var favicon_ico = `${otherPath}/favicon.ico?v=20261205`;
     font-weight: 600;
     text-decoration: none;
     transition: all 0.2s;
+    margin-right: 0.5rem;
   }
 
   .lang-btn:hover {
