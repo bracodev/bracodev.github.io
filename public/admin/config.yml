@@ -24,8 +24,8 @@ collections:
     extension: md
     format: frontmatter
     i18n: true
-    media_folder: "/public/blog/{{locale}}/{{fields.translationGroup}}"
-    public_folder: "/blog/{{locale}}/{{fields.translationGroup}}"
+    media_folder: "/public/blog/{{dirname}}/{{filename}}"
+    public_folder: "/blog/{{dirname}}/{{filename}}"
     summary: "{{title}} ({{pubDate}})"
     sortable_fields: [pubDate, title]
     fields:
@@ -103,8 +103,8 @@ collections:
     extension: md
     format: frontmatter
     i18n: true
-    media_folder: "/public/portfolio/{{fields.slug}}"
-    public_folder: "/portfolio/{{fields.slug}}"
+    media_folder: "/public/portfolio/{{filename}}"
+    public_folder: "/portfolio/{{filename}}"
     summary: "{{title}} — {{order}}"
     sortable_fields: [order, title]
     fields:
