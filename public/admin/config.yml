@@ -167,40 +167,71 @@ collections:
 
   - name: settings
     label: Configuración del Sitio
+    i18n:
+      structure: single_file
+      locales: [es, en]
+      default_locale: es
     files:
       - name: general
-        label: Datos Generales y SEO
-        file: src/data/site.json
+        label: Textos Globales y SEO
+        file: src/i18n/config.json
         format: json
+        i18n: true
         fields:
           - name: brandName
             label: Marca
             widget: string
-            default: bracodev
+            default: BRACODEV
+            i18n: duplicate
           - name: authorName
             label: Nombre completo
             widget: string
             default: Brayan Rincón
+            i18n: duplicate
           - name: githubUrl
-            label: GitHub
+            label: URL de GitHub
             widget: string
+            default: https://github.com/bracodev
+            i18n: duplicate
           - name: linkedinUrl
-            label: LinkedIn
+            label: URL de LinkedIn
             widget: string
-          - name: email
+            default: https://linkedin.com/in/bracodev
+            i18n: duplicate
+          - name: contactEmail
             label: Correo de contacto
             widget: string
-          - name: seoEs
-            label: SEO Global (Español)
-            widget: object
-            fields:
-              - { name: title, label: Título del sitio, widget: string }
-              - { name: description, label: Meta descripción, widget: text }
-              - { name: heroHeadline, label: Titular principal, widget: string }
-          - name: seoEn
-            label: SEO Global (Inglés)
-            widget: object
-            fields:
-              - { name: title, label: Site Title, widget: string }
-              - { name: description, label: Meta Description, widget: text }
-              - { name: heroHeadline, label: Main Headline, widget: string }
+            default: hello@bracodev.com
+            i18n: duplicate
+          - name: siteDescription
+            label: Meta descripción SEO por defecto
+            widget: text
+            i18n: true
+          - name: heroBadge
+            label: Etiqueta superior del Hero
+            widget: string
+            i18n: true
+          - name: heroRoles
+            label: Roles principales
+            widget: string
+            i18n: true
+          - name: heroDescription
+            label: Descripción del Hero
+            widget: text
+            i18n: true
+          - name: aboutTitle
+            label: Título Sobre Mí
+            widget: string
+            i18n: true
+          - name: aboutText
+            label: Texto Sobre Mí
+            widget: text
+            i18n: true
+          - name: contactTitle
+            label: Título de Contacto
+            widget: string
+            i18n: true
+          - name: contactText
+            label: Texto de Contacto
+            widget: text
+            i18n: true

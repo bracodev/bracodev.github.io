@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { getOppositeLocale, resolveLocale } from "../../../i18n/locales";
+import { getDictionary } from "../../../i18n/routing";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -25,7 +27,9 @@ export async function getStaticPaths() {
 }
 
 const { post, resolvedSlug } = Astro.props;
-const lang = Astro.params.lang as "en" | "es";
+const lang = resolveLocale(Astro.params.lang);
+const dictionary = getDictionary(lang);
+const t = dictionary.blog;
 const { Content } = await render(post);
 
 const formatDate = (date: Date) => {
@@ -36,12 +40,7 @@ const formatDate = (date: Date) => {
   });
 };
 
-const t = {
-  en: { back: "← Back to Blog" },
-  es: { back: "← Volver al Blog" },
-};
-
-const otherLang = lang === "en" ? "es" : "en";
+const otherLang = getOppositeLocale(lang);
 
 const allPosts = await getCollection("blog");
 const translatedPost = allPosts.find(
@@ -101,7 +100,7 @@ const articleStructuredData = {
     <header class="post-header">
       <div class="container">
         <a href={`/${lang}/blog`} class="back-link">
-          {t[lang].back}
+          {t.backToBlog}
         </a>
 
         <div class="post-meta">

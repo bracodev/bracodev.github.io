@@ -1,10 +1,16 @@
 ---
 import "../styles/global.css";
 import ContactModal from "../components/ContactModal.astro";
+import {
+  getOppositeLocale,
+  resolveLocale,
+  type SupportedLocale,
+} from "../i18n/locales";
+import { buildLocalizedSeoRoutes, getDictionary } from "../i18n/routing";
 
 interface Props {
   title: string;
-  lang?: "en" | "es";
+  lang?: SupportedLocale;
   description?: string;
   canonicalUrl?: string;
   ogImage?: string;
@@ -13,15 +19,10 @@ interface Props {
   alternateUrl?: string;
 }
 
-const defaultDescriptions = {
-  es: "BRACODEV (BDEV) | Más de 16 años de experiencia en arquitectura de software y bases de datos, desarrollo full-stack, DevOps, cloud AWS, IA y auditoría de sistemas.",
-  en: "BRACODEV (BDEV) | 16+ years of experience in software & database architecture, full-stack development, DevOps, AWS cloud infrastructure, AI & systems auditing.",
-};
-
 const {
   title,
   lang = "en",
-  description = defaultDescriptions[lang],
+  description,
   canonicalUrl,
   ogImage = "/hero.webp",
   ogType = "website",
@@ -29,30 +30,25 @@ const {
   alternateUrl,
 } = Astro.props;
 
+const activeLocale = resolveLocale(lang);
+const dictionary = getDictionary(activeLocale);
+const resolvedDescription = description ?? dictionary.seo.defaultDescription;
+
 const baseUrl = "https://bracodev.github.io";
-const currentPath = Astro.url.pathname;
-const langPath = `/${lang}`;
-const finalCanonicalUrl = canonicalUrl
-  ? `${baseUrl}${canonicalUrl}`
-  : `${baseUrl}${currentPath}`;
+const langPath = `/${activeLocale}`;
+const otherLang = getOppositeLocale(activeLocale);
+
+const seoRoutes = buildLocalizedSeoRoutes(
+  baseUrl,
+  Astro.url.pathname,
+  activeLocale,
+  alternateUrl,
+  canonicalUrl,
+);
+
 const finalOgImage = ogImage.startsWith("http")
   ? ogImage
   : `${baseUrl}${ogImage}`;
-
-const otherLang = lang === "en" ? "es" : "en";
-
-let otherPath = `/${otherLang}`;
-if (alternateUrl) {
-  otherPath = alternateUrl;
-} else if (currentPath.startsWith(`/${lang}/`)) {
-  otherPath = currentPath.replace(`/${lang}/`, `/${otherLang}/`);
-} else if (currentPath === `/${lang}`) {
-  otherPath = `/${otherLang}`;
-}
-
-const normalizedSuffix = currentPath.replace(/^\/(en|es)/, "");
-const alternateEsUrl = `${baseUrl}/es${normalizedSuffix}`;
-const alternateEnUrl = `${baseUrl}/en${normalizedSuffix}`;
 
 const structuredDataGraph = {
   "@context": "https://schema.org",
@@ -63,7 +59,7 @@ const structuredDataGraph = {
       url: `${baseUrl}/`,
       name: "BRACODEV",
       alternateName: ["BDEV", "bracodev"],
-      description: defaultDescriptions[lang],
+      description: dictionary.seo.defaultDescription,
       publisher: { "@id": `${baseUrl}/#brand` },
     },
     {
@@ -164,12 +160,12 @@ const structuredDataGraph = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={activeLocale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={resolvedDescription} />
     <meta name="author" content="BRACODEV (BDEV)" />
     <meta
       name="robots"
@@ -190,20 +186,26 @@ const structuredDataGraph = {
     />
     <meta name="apple-mobile-web-app-title" content="BDEV" />
     <link rel="manifest" href="/site.webmanifest?v=20261205" />
-    <link rel="canonical" href={finalCanonicalUrl} />
+    <link rel="canonical" href={seoRoutes.canonicalUrl} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="BRACODEV" />
-    <meta property="og:url" content={finalCanonicalUrl} />
+    <meta property="og:locale" content={dictionary.seo.ogLocale} />
+    <meta
+      property="og:locale:alternate"
+      content={dictionary.seo.ogAlternateLocale}
+    />
+    <meta property="og:url" content={seoRoutes.canonicalUrl} />
     <meta property="og:image" content={finalOgImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={resolvedDescription} />
+    <meta name="twitter:image" content={finalOgImage} />
 
-    <link rel="alternate" hreflang="es" href={alternateEsUrl} />
-    <link rel="alternate" hreflang="en" href={alternateEnUrl} />
-    <link rel="alternate" hreflang="x-default" href={alternateEnUrl} />
+    <link rel="alternate" hreflang="es" href={seoRoutes.alternateUrls.es} />
+    <link rel="alternate" hreflang="en" href={seoRoutes.alternateUrls.en} />
+    <link rel="alternate" hreflang="x-default" href={seoRoutes.xDefaultUrl} />
 
     <link rel="preconnect" href="https://www.googletagmanager.com" />
     <script
@@ -245,22 +247,19 @@ const structuredDataGraph = {
         </a>
 
         <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-          <a href={`${langPath}#about`}>
-            {lang === "en" ? "About" : "Sobre Mí"}
-          </a>
-          <a href={`${langPath}#skills`}>{lang === "en" ? "Stack" : "Stack"}</a>
-          <a href={`${langPath}#ai`}>{lang === "en" ? "AI" : "IA"}</a>
-          <a href={`${langPath}#what-i-build`}>
-            {lang === "en" ? "Services" : "Servicios"}
-          </a>
-          <a href={`${langPath}/portfolio`}>
-            {lang === "en" ? "Portfolio" : "Portafolio"}
-          </a>
-          <a href={`${langPath}/blog`}>{lang === "en" ? "Blog" : "Blog"}</a>
+          <a href={`${langPath}#about`}>{dictionary.nav.about}</a>
+          <a href={`${langPath}#skills`}>{dictionary.nav.stack}</a>
+          <a href={`${langPath}#ai`}>{dictionary.nav.ai}</a>
+          <a href={`${langPath}#what-i-build`}>{dictionary.nav.services}</a>
+          <a href={`${langPath}/portfolio`}>{dictionary.nav.portfolio}</a>
+          <a href={`${langPath}/blog`}>{dictionary.nav.blog}</a>
         </nav>
 
-        <div class="mobile-menu-actions" style="gap: 1rem;">
-          <a href={otherPath} class="lang-btn">
+        <div
+          class="mobile-menu-actions"
+          style="display: flex; align-items: center; gap: 1rem;"
+        >
+          <a href={seoRoutes.otherLocalePath} class="lang-btn">
             {otherLang.toUpperCase()}
           </a>
           <a
@@ -268,7 +267,7 @@ const structuredDataGraph = {
             class="btn btn-primary nav-cta-btn"
             data-open-contact-modal
           >
-            {lang === "en" ? "Contact Me ↗" : "Contáctame ↗"}
+            {dictionary.nav.contactCta}
           </a>
           <button
             class="mobile-menu-btn"
@@ -294,11 +293,9 @@ const structuredDataGraph = {
         <a href={langPath} class="footer-logo">
           <img src="/logo.webp" alt="BRACODEV" width="80" />
         </a>
-        <p class="footer-tagline">
-          {lang === "en" ? "Built with ☕ and code" : "Hecho con ☕ y código"}
-        </p>
+        <p class="footer-tagline">{dictionary.footer.tagline}</p>
         <div class="footer-divider"></div>
-        <p class="footer-copyright">© 2026 BRACODEV (BDEV)</p>
+        <p class="footer-copyright">{dictionary.footer.copyright}</p>
       </div>
     </footer>
 
@@ -336,88 +333,6 @@ const structuredDataGraph = {
       });
     </script>
     <slot name="extra-scripts" />
-    <ContactModal lang={lang} />
+    <ContactModal lang={activeLocale} />
   </body>
 </html>
-
-<style>
-  .lang-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.375rem 0.625rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.2s;
-    margin-right: 0.5rem;
-  }
-
-  .lang-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .footer {
-    padding: 3rem 1rem;
-    border-top: 1px solid var(--border);
-    background: var(--bg-primary);
-    position: relative;
-  }
-
-  .footer::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 200px;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--accent),
-      var(--accent-purple),
-      transparent
-    );
-    opacity: 0.5;
-  }
-
-  .footer-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .footer-logo {
-    display: block;
-    opacity: 0.8;
-    transition: opacity 0.2s;
-  }
-
-  .footer-logo:hover {
-    opacity: 1;
-  }
-
-  .footer-tagline {
-    color: var(--text-muted);
-    font-size: 0.8125rem;
-  }
-
-  .footer-divider {
-    width: 60px;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .footer-copyright {
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    opacity: 0.6;
-  }
-</style>

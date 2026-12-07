@@ -1,45 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { resolveLocale } from "../../../i18n/locales";
+import { getDictionary, getLocalizedStaticPaths } from "../../../i18n/routing";
 
-export function getStaticPaths() {
-  return [{ params: { lang: "en" } }, { params: { lang: "es" } }];
-}
+export const getStaticPaths = getLocalizedStaticPaths;
 
-const currentLocale = (Astro.params.lang === "es" ? "es" : "en") as "en" | "es";
-
-const blogCopy = {
-  en: {
-    pageTitle:
-      "Tech Blog | BRACODEV (BDEV) — SOLID Architecture, Databases, DevOps & AI",
-    pageDescription:
-      "Technical articles by BRACODEV (BDEV) on scalable SOLID software architecture, high-volume database optimization, AWS cloud infrastructure, DevOps, and AI engineering.",
-    eyebrow: "ENGINEERING ARTICLES",
-    heading: "BRACODEV Tech Blog",
-    subtitle:
-      "Deep dives into scalable SOLID architectures, relational & NoSQL database performance, AWS cloud infrastructure, DevOps automation, and AI tooling.",
-    searchPlaceholder: "Search articles by topic or tag...",
-    allTag: "All",
-    readMore: "Read Article →",
-    emptyMessage: "No technical articles published in this language yet.",
-    minutesLabel: "min read",
-  },
-  es: {
-    pageTitle:
-      "Blog Técnico | BRACODEV (BDEV) — Arquitectura SOLID, Bases de Datos, DevOps e IA",
-    pageDescription:
-      "Artículos técnicos de BRACODEV (BDEV) sobre arquitectura de software escalable SOLID, optimización de bases de datos de alto volumen, infraestructura AWS, DevOps e ingeniería con IA.",
-    eyebrow: "ARTÍCULOS DE INGENIERÍA",
-    heading: "Blog Técnico BRACODEV",
-    subtitle:
-      "Análisis profundos sobre arquitectura escalable SOLID, rendimiento en bases de datos relacionales y NoSQL, infraestructura cloud en AWS, automatización DevOps y herramientas de IA.",
-    searchPlaceholder: "Buscar artículos por tema o etiqueta...",
-    allTag: "Todos",
-    readMore: "Leer Artículo →",
-    emptyMessage: "Aún no hay artículos técnicos publicados en este idioma.",
-    minutesLabel: "min de lectura",
-  },
-}[currentLocale];
+const lang = resolveLocale(Astro.params.lang);
+const dictionary = getDictionary(lang);
+const t = dictionary.blog;
 
 let rawBlogEntries = [];
 try {
@@ -54,7 +23,7 @@ const localizedArticles = rawBlogEntries
     const entryLang =
       entry.data.lang || (rawIdentifier.startsWith("es/") ? "es" : "en");
     const isDraft = Boolean(entry.data.draft);
-    return entryLang === currentLocale && !isDraft;
+    return entryLang === lang && !isDraft;
   })
   .sort((firstEntry, secondEntry) => {
     const firstDate = new Date(firstEntry.data.pubDate || 0).valueOf();
@@ -69,7 +38,7 @@ const localizedArticles = rawBlogEntries
     const rawDate = entry.data.pubDate;
     const formattedDate = rawDate
       ? new Date(rawDate).toLocaleDateString(
-          currentLocale === "es" ? "es-ES" : "en-US",
+          lang === "es" ? "es-ES" : "en-US",
           {
             year: "numeric",
             month: "short",
@@ -85,14 +54,19 @@ const localizedArticles = rawBlogEntries
       entry.data.heroImage ||
       entry.data.cover ||
       "";
-    const coverSrc =
+    let coverSrc =
       typeof resolvedCover === "string"
         ? resolvedCover
         : resolvedCover?.src || "";
 
+    // Transformar /blog/ a /blog/{lang}/
+    if (coverSrc.startsWith("/blog/")) {
+      coverSrc = coverSrc.replace("/blog/", `/blog/${lang}/`);
+    }
+
     return {
       slug: cleanSlug,
-      href: `/${currentLocale}/blog/${cleanSlug}`,
+      href: `/${lang}/blog/${cleanSlug}`,
       title: entry.data.title,
       description: entry.data.description || "",
       coverSrc,
@@ -110,10 +84,10 @@ const uniqueTags = Array.from(
 const blogStructuredData = {
   "@context": "https://schema.org",
   "@type": "Blog",
-  name: blogCopy.heading,
-  description: blogCopy.pageDescription,
-  url: `https://bracodev.github.io/${currentLocale}/blog`,
-  inLanguage: currentLocale,
+  name: t.heading,
+  description: t.pageDescription,
+  url: `https://bracodev.github.io/${lang}/blog`,
+  inLanguage: lang,
   publisher: {
     "@type": "Organization",
     name: "BRACODEV",
@@ -140,10 +114,10 @@ const blogStructuredData = {
 ---
 
 <BaseLayout
-  title={blogCopy.pageTitle}
-  description={blogCopy.pageDescription}
+  title={t.pageTitle}
+  description={t.pageDescription}
   ogType="website"
-  lang={currentLocale}
+  lang={lang}
 >
   <script
     type="application/ld+json"
@@ -153,23 +127,23 @@ const blogStructuredData = {
     <div class="blog-orb blog-orb-1"></div>
     <div class="blog-orb blog-orb-2"></div>
     <div class="container blog-hero-inner">
-      <span class="blog-eyebrow">{blogCopy.eyebrow}</span>
-      <h1 class="blog-title">{blogCopy.heading}</h1>
-      <p class="blog-subtitle">{blogCopy.subtitle}</p>
+      <span class="blog-eyebrow">{t.eyebrow}</span>
+      <h1 class="blog-title">{t.heading}</h1>
+      <p class="blog-subtitle">{t.subtitle}</p>
 
       <div class="blog-controls">
         <input
           type="search"
           id="blogSearchInput"
           class="blog-search-input"
-          placeholder={blogCopy.searchPlaceholder}
-          aria-label={blogCopy.searchPlaceholder}
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchPlaceholder}
         />
 
         {uniqueTags.length > 0 && (
           <div class="blog-tags-bar" id="blogTagsBar">
             <button type="button" class="blog-tag-btn active" data-tag="all">
-              {blogCopy.allTag}
+              {t.allTag}
             </button>
             {uniqueTags.map((tag) => (
               <button
@@ -190,7 +164,7 @@ const blogStructuredData = {
     <div class="container">
       {localizedArticles.length === 0 ? (
         <div class="blog-empty-card">
-          <p>{blogCopy.emptyMessage}</p>
+          <p>{t.emptyMessage}</p>
         </div>
       ) : (
         <div class="blog-grid" id="blogArticlesGrid">
@@ -222,7 +196,7 @@ const blogStructuredData = {
                   )}
                   <span>·</span>
                   <span>
-                    {article.readingTimeMinutes} {blogCopy.minutesLabel}
+                    {article.readingTimeMinutes} {t.minutesLabel}
                   </span>
                 </div>
 
@@ -241,7 +215,7 @@ const blogStructuredData = {
                 )}
 
                 <a href={article.href} class="blog-card-link">
-                  {blogCopy.readMore}
+                  {t.readMore}
                 </a>
               </div>
             </article>

@@ -1,0 +1,30 @@
+{
+  "en": {
+    "brandName": "BRACODEV",
+    "githubUrl": "https://github.com/bracodev",
+    "linkedinUrl": "https://linkedin.com/in/bracodev",
+    "contactEmail": "hello@bracodev.com",
+    "siteDescription": "BRACODEV (BDEV) | 16+ years of experience in software & database architecture, full-stack development, DevOps, AWS cloud infrastructure, AI & systems auditing.",
+    "heroBadge": "FULL-STACK & AI DEVELOPER",
+    "heroRoles": "Senior Fullstack Developer & DevOps Lead",
+    "heroDescription": "Building scalable digital experiences with modern technologies specializing in enterprise solutions, cloud architecture, and AI integration.",
+    "aboutTitle": "Building robust solutions for complex challenges",
+    "aboutText": "With over 16 years of experience in full-stack development, I specialize in building scalable web applications using Laravel, Vue.js, and cloud infrastructure.",
+    "contactTitle": "Have a project in mind?",
+    "contactText": "I'm currently available for freelance projects and full-time opportunities. Let's discuss how I can help bring your vision to life."
+  },
+  "es": {
+    "brandName": "BRACODEV",
+    "githubUrl": "https://github.com/bracodev",
+    "linkedinUrl": "https://linkedin.com/in/bracodev",
+    "contactEmail": "hello@bracodev.com",
+    "siteDescription": "BRACODEV (BDEV) | Más de 16 años de experiencia en arquitectura de software y bases de datos, desarrollo full-stack, DevOps, cloud AWS, IA y auditoría de sistemas.",
+    "heroBadge": "DESARROLLADOR FULL-STACK & IA",
+    "heroRoles": "Desarrollador Fullstack Senior & DevOps Lead",
+    "heroDescription": "Creando experiencias digitales escalables con tecnologías modernas, especializándome en soluciones empresariales, arquitectura en la nube e integración de IA.",
+    "aboutTitle": "Construyendo soluciones robustas para desafíos complejos",
+    "aboutText": "Con más de 16 años de experiencia en desarrollo fullstack, me especializo en crear aplicaciones web escalables usando Laravel, Vue.js e infraestructura en la nube.",
+    "contactTitle": "¿Tienes un proyecto en mente?",
+    "contactText": "Actualmente estoy disponible para proyectos freelance y oportunidades de tiempo completo. Discutamos cómo puedo ayudarte a hacer realidad tu visión."
+  }
+}

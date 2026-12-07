@@ -1,87 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getOppositeLocale, resolveLocale } from "../../i18n/locales";
+import { getDictionary, getLocalizedStaticPaths } from "../../i18n/routing";
 
+export const getStaticPaths = getLocalizedStaticPaths;
 
-
-export function getStaticPaths() {
-  return [{ params: { lang: "en" } }, { params: { lang: "es" } }];
-}
-
-const lang = Astro.params.lang as "en" | "es";
-
-const translations = {
-  en: {
-    badge: "FULL-STACK & AI DEVELOPER",
-    title: "Hi, I'm",
-    highlight: "BRACODEV",
-    roles: "Senior Fullstack Developer & DevOps Lead",
-    description:
-      "Building scalable digital experiences with modern technologies specializing in enterprise solutions, cloud architecture, and AI integration.",
-    projects: "View Projects",
-    github: "GitHub",
-    aboutLabel: "ABOUT ME",
-    aboutTitle: "Building robust solutions for complex challenges",
-    aboutText:
-      "With over 16 years of experience in full-stack development, I specialize in building scalable web applications using Laravel, Vue.js, and cloud infrastructure.",
-    talk: "Let's Talk",
-    skillsLabel: "MY SKILLS",
-    skillsTitle: "Technologies I master",
-    projectsLabel: "FEATURED PROJECTS",
-    projectsTitle: "Work that speaks for itself",
-    viewMore: "View More Projects →",
-    aiTitle: "AI-Enhanced Development",
-    aiSubtitle: "Building solutions that leverage AI as a force multiplier",
-    aiQuote: "I don't just use AI tools — I engineer them to solve problems.",
-    aiTools: "Tools I work with",
-    whatILabel: "WHAT I CAN BUILD",
-    whatITitle: "From Idea to Reality",
-    whatISubtitle:
-      "Custom solutions tailored to your business needs, powered by modern technologies and AI.",
-    contactLabel: "CONTACT",
-    contactTitle: "Have a project in mind?",
-    contactText:
-      "I'm currently available for freelance projects and full-time opportunities. Let's discuss how I can help bring your vision to life.",
-    contactBtn: "Get in Touch",
-  },
-  es: {
-    badge: "DESARROLLADOR FULL-STACK & IA",
-    title: "Hola, soy",
-    highlight: "BRACODEV",
-    roles: "Desarrollador Fullstack Senior & DevOps Lead",
-    description:
-      "Creando experiencias digitales escalables con tecnologías modernas, especializándome en soluciones empresariales, arquitectura en la nube e integración de IA.",
-    projects: "Ver Proyectos",
-    github: "GitHub",
-    aboutLabel: "SOBRE MÍ",
-    aboutTitle: "Construyendo soluciones robustas para desafíos complejos",
-    aboutText:
-      "Con más de 16 años de experiencia en desarrollo fullstack, me especializo en crear aplicaciones web escalables usando Laravel, Vue.js e infraestructura en la nube.",
-    talk: "Hablemos",
-    skillsLabel: "MIS HABILIDADES",
-    skillsTitle: "Tecnologías que domino",
-    projectsLabel: "PROYECTOS DESTACADOS",
-    projectsTitle: "Trabajos que hablan por sí mismos",
-    viewMore: "Ver Más Proyectos →",
-    aiTitle: "Desarrollo Mejorado con IA",
-    aiSubtitle:
-      "Creando soluciones que aprovechan la IA como multiplicador de fuerzas",
-    aiQuote:
-      "No solo uso herramientas de IA — las diseño para resolver problemas.",
-    aiTools: "Herramientas con las que trabajo",
-    whatILabel: "QUÉ PUEDO CONSTRUIR",
-    whatITitle: "De la Idea a la Realidad",
-    whatISubtitle:
-      "Soluciones personalizadas adaptadas a las necesidades de tu negocio, impulsadas por tecnologías modernas e IA.",
-    contactLabel: "CONTACTO",
-    contactTitle: "¿Tienes un proyecto en mente?",
-    contactText:
-      "Actualmente estoy disponible para proyectos freelance y oportunidades de tiempo completo. Discutamos cómo puedo ayudarte a hacer realidad tu visión.",
-    contactBtn: "Contáctame",
-  },
-};
-
-const t = translations[lang as keyof typeof translations];
-const otherLang = lang === "en" ? "es" : "en";
+const lang = resolveLocale(Astro.params.lang);
+const otherLang = getOppositeLocale(lang);
+const dictionary = getDictionary(lang);
+const t = dictionary.home;
 ---
 
 <BaseLayout
@@ -112,7 +39,7 @@ const otherLang = lang === "en" ? "es" : "en";
         <span class="badge">{t.badge}</span>
 
         <h1 class="hero-title">
-          {t.title} <span class="highlight">{t.highlight}</span>
+          {t.greeting} <span class="highlight">{t.brand}</span>
         </h1>
 
         <p class="hero-roles">{t.roles}</p>
@@ -121,7 +48,7 @@ const otherLang = lang === "en" ? "es" : "en";
 
         <div class="hero-buttons">
           <a href="#projects" class="btn btn-primary">
-            {t.projects} ↗
+            {t.viewProjects} ↗
           </a>
           <a
             href="https://github.com/bracodev"
@@ -693,7 +620,11 @@ const otherLang = lang === "en" ? "es" : "en";
             ? "I'm currently available for freelance projects and full-time opportunities. Let's discuss how I can help bring your vision to life."
             : "Actualmente estoy disponible para proyectos freelance y oportunidades de tiempo completo. Discutamos cómo puedo ayudarte a hacer realidad tu visión."}
         </p>
-        <a href="mailto:hello@bracodev.com" class="btn btn-primary nav-cta-btn" data-open-contact-modal>
+        <a
+          href="mailto:hello@bracodev.com"
+          class="btn btn-primary nav-cta-btn"
+          data-open-contact-modal
+        >
           {t.contactBtn}
         </a>
       </div>
@@ -751,6 +682,4 @@ const otherLang = lang === "en" ? "es" : "en";
       </div>
     </div>
   </section>
-
-  
 </BaseLayout>
