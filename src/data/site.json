@@ -1,0 +1,18 @@
+{
+  "brandName": "bracodev",
+  "authorName": "Brayan Rincón",
+  "githubUrl": "https://github.com/bracodev",
+  "linkedinUrl": "https://www.linkedin.com/in/bracodev",
+  "email": "brayan262@gmail.com",
+  "availableForWork": true,
+  "seoEs": {
+    "title": "Brayan Rincón (bracodev) | Arquitecto de Software y Full-Stack",
+    "description": "Ingeniero de Sistemas con más de 16 años de experiencia en arquitectura de software, bases de datos, desarrollo full-stack, DevOps y auditoría de sistemas.",
+    "heroHeadline": "Arquitectura de software escalable, cloud y sistemas de alto rendimiento"
+  },
+  "seoEn": {
+    "title": "Brayan Rincón (bracodev) | Software Architect & Full-Stack Developer",
+    "description": "Systems Engineer with over 16 years of experience in software architecture, database design, full-stack development, DevOps, and systems auditing.",
+    "heroHeadline": "Scalable software architecture, cloud infrastructure, and high-performance systems"
+  }
+}

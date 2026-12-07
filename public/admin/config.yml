@@ -1,0 +1,206 @@
+backend:
+  name: github
+  repo: bracodev/bracodev.github.io
+  branch: main
+
+site_url: https://bracodev.github.io
+display_url: https://bracodev.github.io
+
+media_folder: public/blog
+public_folder: /blog
+
+i18n:
+  structure: multiple_folders
+  locales: [es, en]
+  default_locale: es
+
+collections:
+  - name: blog
+    label: Artículos del Blog
+    label_singular: Artículo
+    folder: src/content/blog
+    create: true
+    slug: "{{fields.slug}}"
+    extension: md
+    format: frontmatter
+    i18n: true
+    media_folder: "/public/blog/{{locale}}/{{fields.translationGroup}}"
+    public_folder: "/blog/{{locale}}/{{fields.translationGroup}}"
+    summary: "{{title}} ({{pubDate}})"
+    sortable_fields: [pubDate, title]
+    fields:
+      - name: title
+        label: Título
+        widget: string
+        required: true
+        i18n: true
+      - name: description
+        label: Descripción SEO
+        widget: text
+        required: true
+        i18n: true
+      - name: pubDate
+        label: Fecha de publicación
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+        required: true
+        i18n: duplicate
+      - name: slug
+        label: Slug (URL del idioma)
+        widget: string
+        required: true
+        i18n: true
+      - name: tags
+        label: Etiquetas
+        widget: list
+        allow_add: true
+        i18n: true
+      - name: heroImage
+        label: Imagen de portada
+        widget: image
+        required: false
+        i18n: true
+      - name: gallery
+        label: Galería adicional
+        widget: list
+        required: false
+        i18n: true
+        field:
+          name: image
+          label: Imagen
+          widget: image
+      - name: lang
+        label: Idioma
+        widget: select
+        options: [es, en]
+        default: es
+        i18n: true
+      - name: translationGroup
+        label: Grupo de traducción
+        widget: string
+        required: true
+        i18n: duplicate
+      - name: draft
+        label: Borrador
+        widget: boolean
+        default: false
+        required: false
+        i18n: duplicate
+      - name: body
+        label: Contenido
+        widget: markdown
+        required: true
+        i18n: true
+
+  - name: portfolio
+    label: Proyectos del Portfolio
+    label_singular: Proyecto
+    folder: src/content/portfolio
+    create: true
+    slug: "{{fields.slug}}"
+    extension: md
+    format: frontmatter
+    i18n: true
+    media_folder: "/public/portfolio/{{fields.slug}}"
+    public_folder: "/portfolio/{{fields.slug}}"
+    summary: "{{title}} — {{order}}"
+    sortable_fields: [order, title]
+    fields:
+      - name: title
+        label: Nombre del proyecto
+        widget: string
+        required: true
+        i18n: true
+      - name: summary
+        label: Resumen corto
+        widget: text
+        required: true
+        i18n: true
+      - name: slug
+        label: Identificador (slug)
+        widget: string
+        required: true
+        i18n: duplicate
+      - name: role
+        label: Rol / Arquitectura
+        widget: string
+        required: true
+        i18n: true
+      - name: stack
+        label: Tecnologías
+        widget: list
+        allow_add: true
+        i18n: duplicate
+      - name: coverImage
+        label: Captura principal
+        widget: image
+        required: false
+        i18n: duplicate
+      - name: liveUrl
+        label: URL de producción
+        widget: string
+        required: false
+        i18n: duplicate
+      - name: repoUrl
+        label: URL de repositorio
+        widget: string
+        required: false
+        i18n: duplicate
+      - name: featured
+        label: Destacado en inicio
+        widget: boolean
+        default: false
+        i18n: duplicate
+      - name: order
+        label: Orden de aparición
+        widget: number
+        value_type: int
+        default: 10
+        i18n: duplicate
+      - name: body
+        label: Detalle técnico del caso de estudio
+        widget: markdown
+        required: false
+        i18n: true
+
+  - name: settings
+    label: Configuración del Sitio
+    files:
+      - name: general
+        label: Datos Generales y SEO
+        file: src/data/site.json
+        format: json
+        fields:
+          - name: brandName
+            label: Marca
+            widget: string
+            default: bracodev
+          - name: authorName
+            label: Nombre completo
+            widget: string
+            default: Brayan Rincón
+          - name: githubUrl
+            label: GitHub
+            widget: string
+          - name: linkedinUrl
+            label: LinkedIn
+            widget: string
+          - name: email
+            label: Correo de contacto
+            widget: string
+          - name: seoEs
+            label: SEO Global (Español)
+            widget: object
+            fields:
+              - { name: title, label: Título del sitio, widget: string }
+              - { name: description, label: Meta descripción, widget: text }
+              - { name: heroHeadline, label: Titular principal, widget: string }
+          - name: seoEn
+            label: SEO Global (Inglés)
+            widget: object
+            fields:
+              - { name: title, label: Site Title, widget: string }
+              - { name: description, label: Meta Description, widget: text }
+              - { name: heroHeadline, label: Main Headline, widget: string }

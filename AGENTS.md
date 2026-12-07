@@ -20,19 +20,19 @@ The dev server includes HMR — changes recompile automatically. Runs on port 40
 npx astro build
 ```
 
-Output goes to `dist/` (configured for GitHub Pages at `/bracodev`)
+Output goes to `dist/` (configured for GitHub Pages at `/`)
 
 ## Routes Structure
 
-All pages use dynamic `[lang]` routing with `/bracodev/{en,es}/` prefix:
+All pages use dynamic `[lang]` routing with `/{en,es}/` prefix:
 
 | Route | Description |
 |-------|-------------|
-| `/bracodev/` | Redirects to `/bracodev/en` |
-| `/bracodev/{lang}` | Home page |
-| `/bracodev/{lang}/portfolio` | Portfolio |
-| `/bracodev/{lang}/blog` | Blog listing |
-| `/bracodev/{lang}/blog/{slug}` | Blog post |
+| `/` | Redirects to `/en` |
+| `/{lang}` | Home page |
+| `/{lang}/portfolio` | Portfolio |
+| `/{lang}/blog` | Blog listing |
+| `/{lang}/blog/{slug}` | Blog post |
 
 ### Links Pattern
 
@@ -47,6 +47,33 @@ All internal links MUST include the language prefix:
 - **Styling**: CSS with Custom Properties
 - **Animations**: GSAP + ScrollTrigger
 - **Smooth Scroll**: Lenis
+- **CMS**: Sveltia CMS (public/admin)
+
+## Recent Changes
+
+### Path Change (Dec 2024)
+- Changed base path from `/bracodev` to `/`
+- Updated `astro.config.mjs` with `base: '/'`
+- Updated all internal links across pages and layouts
+
+### Footer Redesign
+- Glass effect with backdrop-filter blur
+- Centered layout with gradient divider
+- Subtle hover transitions
+
+### Mobile Menu
+- Hamburger button with animated toggle (X effect)
+- Full-screen overlay with glass effect
+- Staggered link animations on open
+- Auto-close on link click
+
+## CMS (Sveltia)
+
+Access at `/admin`:
+- Entry: `public/admin/index.html`
+- Config: `public/admin/config.yml`
+
+Currently configured for blog posts only (i18n: es, en).
 
 ## Documentation
 
