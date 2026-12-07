@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import "../styles/global.css";
 import ContactModal from "../components/ContactModal.astro";
 import {
@@ -224,6 +225,7 @@ const structuredDataGraph = {
       name="google-site-verification"
       content="TNSMmXQ6hR2uyYVpNK3_eIvXpfxg5WdST5dQPUYlSFI"
     />
+    <ClientRouter />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -300,8 +302,8 @@ const structuredDataGraph = {
     </footer>
 
     <script is:inline src="/main.js"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
+    <script is:inline>
+      function setupMobileMenu() {
         const menuBtn = document.getElementById("mobileMenuBtn");
         const navLinks = document.getElementById("navLinks");
 
@@ -330,7 +332,13 @@ const structuredDataGraph = {
             });
           });
         }
-      });
+      }
+
+      // Run on initial load and after each navigation
+      document.addEventListener('astro:page-load', setupMobileMenu);
+      if (document.readyState === 'complete') {
+        setupMobileMenu();
+      }
     </script>
     <slot name="extra-scripts" />
     <ContactModal lang={activeLocale} />

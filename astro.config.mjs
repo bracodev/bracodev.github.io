@@ -8,7 +8,6 @@ const supportedLocales = ["es", "en"];
 export default defineConfig({
   site: siteUrl,
   base: "/",
-  base: "/",
   output: "static",
   trailingSlash: "never",
 
@@ -24,7 +23,10 @@ export default defineConfig({
     },
   },
 
-  prefetch: false,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
 
   build: {
     format: "file",
