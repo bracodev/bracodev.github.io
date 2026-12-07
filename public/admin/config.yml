@@ -16,7 +16,7 @@ i18n:
 
 collections:
   - name: blog
-    label: Artículos del Blog
+    label: Blog
     label_singular: Artículo
     folder: src/content/blog
     create: true
@@ -54,8 +54,13 @@ collections:
         i18n: true
       - name: tags
         label: Etiquetas
-        widget: list
-        allow_add: true
+        widget: relation
+        collection: tags
+        value_field: name
+        display_fields: [name]
+        search_fields: [name]
+        multiple: true
+        required: false
         i18n: true
       - name: heroImage
         label: Imagen de portada
@@ -94,8 +99,32 @@ collections:
         required: true
         i18n: true
 
+
+  - name: tags
+    label: Tags
+    label_singular: Etiqueta
+    folder: src/data/tags
+    create: true
+    slug: "{{fields.slug}}"
+    i18n: true
+    extension: json
+    format: json
+    summary: "{{name}}"
+    sortable_fields: [name]
+    fields:
+      - name: name
+        label: Nombre
+        widget: string
+        required: true
+        i18n: true
+      - name: slug
+        label: slug
+        widget: string
+        required: true
+        i18n: duplicate
+
   - name: portfolio
-    label: Proyectos del Portfolio
+    label: Portfolio
     label_singular: Proyecto
     folder: src/content/portfolio
     create: true
@@ -166,7 +195,8 @@ collections:
         i18n: true
 
   - name: settings
-    label: Configuración del Sitio
+    label: Ajustes
+    label_singular: Ajuste
     i18n:
       structure: single_file
       locales: [es, en]

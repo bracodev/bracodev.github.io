@@ -4,10 +4,188 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Panel Editorial | bracodev</title>
+    <title>CMS | bracodev</title>
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
   </head>
   <body>
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+    <script type="module">
+      function slugifyText(rawText) {
+        return String(rawText || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      }
+
+      class SeoDescriptionControl extends HTMLElement {
+        connectedCallback() {
+          const initialValue = this.value || '';
+          this.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:0.4rem;">
+              <textarea rows="3" style="width:100%;padding:0.65rem;border-radius:8px;background:#18181b;color:#fafafa;border:1px solid #27272a;font-family:inherit;font-size:0.9375rem;">${initialValue}</textarea>
+              <small style="text-align:right;font-family:'JetBrains Mono',monospace;color:#a1a1aa;">${initialValue.length} / 160 caracteres</small>
+            </div>
+          `;
+
+          const textareaElement = this.querySelector('textarea');
+          const counterElement = this.querySelector('small');
+
+          textareaElement.addEventListener('input', (inputEvent) => {
+            const currentText = inputEvent.target.value;
+            const characterCount = currentText.length;
+            counterElement.textContent = `${characterCount} / 160 caracteres`;
+            counterElement.style.color = characterCount > 160 ? '#ef4444' : '#22d3ee';
+            this.dispatchEvent(new CustomEvent('change', { detail: { value: currentText } }));
+          });
+        }
+      }
+
+      function registerBrandPreviewStyles(cmsInstance) {
+        cmsInstance.registerPreviewStyle('/styles/global.css');
+        cmsInstance.registerPreviewStyle(
+          `
+            body {
+              background-color: #09090b;
+              color: #fafafa;
+              font-family: 'Inter', system-ui, sans-serif;
+              padding: 1.5rem;
+              line-height: 1.75;
+            }
+            h1, h2, h3 {
+              color: #22d3ee;
+            }
+            pre, code {
+              font-family: 'JetBrains Mono', monospace;
+              background-color: #18181b;
+            }
+          `,
+          { raw: true },
+        );
+      }
+
+      function registerCustomEditorBlocks(cmsInstance) {
+        cmsInstance.registerEditorComponent({
+          id: 'technical-callout',
+          label: 'Nota Técnica',
+          fields: [
+            {
+              name: 'variant',
+              label: 'Tipo',
+              widget: 'select',
+              options: ['info', 'warning', 'tip'],
+              default: 'tip',
+            },
+            {
+              name: 'title',
+              label: 'Título',
+              widget: 'string',
+            },
+            {
+              name: 'content',
+              label: 'Contenido',
+              widget: 'text',
+            },
+          ],
+          pattern: /^> \[!(INFO|WARNING|TIP)\] (.*)\n> (.*)$/m,
+          fromBlock(matchGroups) {
+            return {
+              variant: matchGroups[1].toLowerCase(),
+              title: matchGroups[2],
+              content: matchGroups[3],
+            };
+          },
+          toBlock(blockData) {
+            const upperVariant = String(blockData.variant || 'tip').toUpperCase();
+            return `> [!${upperVariant}] ${blockData.title || ''}\n> ${blockData.content || ''}`;
+          },
+          toPreview(blockData) {
+            return `<blockquote class="callout-${blockData.variant}"><strong>${blockData.title || ''}</strong><p>${blockData.content || ''}</p></blockquote>`;
+          },
+        });
+
+        cmsInstance.registerEditorComponent({
+          id: 'youtube-embed',
+          label: 'Video de YouTube',
+          fields: [
+            {
+              name: 'videoId',
+              label: 'ID del Video',
+              widget: 'string',
+            },
+            {
+              name: 'caption',
+              label: 'Título accesible',
+              widget: 'string',
+            },
+          ],
+          pattern: /^<div class="video-embed"><iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/([a-zA-Z0-9_-]+)" title="([^"]*)" loading="lazy" allowfullscreen><\/iframe><\/div>$/m,
+          fromBlock(matchGroups) {
+            return {
+              videoId: matchGroups[1],
+              caption: matchGroups[2],
+            };
+          },
+          toBlock(blockData) {
+            const sanitizedVideoId = String(blockData.videoId || '').trim();
+            const sanitizedCaption = String(blockData.caption || 'YouTube video').replace(/"/g, '&quot;');
+            return `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${sanitizedVideoId}" title="${sanitizedCaption}" loading="lazy" allowfullscreen></iframe></div>`;
+          },
+          toPreview(blockData) {
+            return `<p><strong>[YouTube]</strong> ${blockData.caption || blockData.videoId}</p>`;
+          },
+        });
+      }
+
+      function registerLifecycleHooks(cmsInstance) {
+        cmsInstance.registerEventListener({
+          name: 'preSave',
+          handler({ entry }) {
+            let entryData = entry.get('data');
+            const titleValue = entryData.get('title');
+            const slugValue = entryData.get('slug');
+            const translationGroupValue = entryData.get('translationGroup');
+            const descriptionValue = entryData.get('description');
+
+            if (!slugValue && titleValue) {
+              entryData = entryData.set('slug', slugifyText(titleValue));
+            }
+
+            if (!translationGroupValue && titleValue) {
+              entryData = entryData.set('translationGroup', slugifyText(titleValue));
+            }
+
+            if (typeof descriptionValue === 'string') {
+              entryData = entryData.set('description', descriptionValue.trim());
+            }
+
+            return entryData;
+          },
+        });
+      }
+
+      function initializeSveltiaExtensions(cmsInstance) {
+        if (!customElements.get('seo-description-control')) {
+          customElements.define('seo-description-control', SeoDescriptionControl);
+        }
+
+        cmsInstance.registerWidget('seo-description', 'seo-description-control');
+        registerBrandPreviewStyles(cmsInstance);
+        registerCustomEditorBlocks(cmsInstance);
+        registerLifecycleHooks(cmsInstance);
+      }
+
+      if (window.CMS) {
+        initializeSveltiaExtensions(window.CMS);
+      } else {
+        window.addEventListener('DOMContentLoaded', () => {
+          if (window.CMS) {
+            initializeSveltiaExtensions(window.CMS);
+          }
+        });
+      }
+    </script>
   </body>
 </html>

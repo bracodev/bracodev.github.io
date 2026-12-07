@@ -1,0 +1,46 @@
+name: Optimize CMS Images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/blog/**/*.png'
+      - 'public/blog/**/*.jpg'
+      - 'public/blog/**/*.jpeg'
+      - 'public/portfolio/**/*.png'
+      - 'public/portfolio/**/*.jpg'
+      - 'public/portfolio/**/*.jpeg'
+
+permissions:
+  contents: write
+
+jobs:
+  convert-to-webp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install WebP tools
+        run: sudo apt-get update && sudo apt-get install -y webp
+
+      - name: Convert images and update Markdown references
+        run: |
+          find public/blog public/portfolio -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | while read -r source_file; do
+            webp_file="${source_file%.*}.webp"
+            cwebp -q 82 "$source_file" -o "$webp_file"
+            rm -f "$source_file"
+
+            old_public_path="/${source_file#public/}"
+            new_public_path="/${webp_file#public/}"
+
+            find src/content -type f -name "*.md" -exec sed -i "s|${old_public_path}|${new_public_path}|g" {} +
+          done
+
+      - name: Commit optimized WebP assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/blog public/portfolio src/content
+          git diff --staged --quiet || git commit -m "chore(media): convert uploaded cms images to webp"
+          git push
