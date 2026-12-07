@@ -1,10 +1,10 @@
 ---
 title: "Cómo construir aplicaciones web escalables con arquitectura moderna"
 description: "Buenas prácticas de diseño SOLID, monolitos modulares, optimización de bases de datos e infraestructura resiliente para escalar aplicaciones web en producción."
-pubDate: 2026-12-04
+pubDate: 2026-12-01
 slug: "construir-aplicaciones-web-escalables"
 tags: ["Arquitectura", "SOLID", "Escalabilidad", "Diseño de Sistemas"]
-heroImage: "/blog/building-scalable-web-apps/building-scalable-web-apps.webp"
+heroImage: "/blog/construir-aplicaciones-web-escalables/header.webp"
 lang: es
 translationGroup: "building-scalable-web-apps"
 ---

@@ -1,10 +1,10 @@
 ---
 title: "Building Scalable Web Applications with Modern Architecture"
 description: "Actionable best practices across SOLID boundaries, modular monoliths, database optimization, and resilient infrastructure to scale web applications in production."
-pubDate: 2026-12-04
+pubDate: 2026-12-01
 slug: "building-scalable-web-apps"
 tags: ["Architecture", "SOLID", "Scalability", "System Design"]
-heroImage: "/blog/building-scalable-web-apps/building-scalable-web-apps.webp"
+heroImage: "/blog/building-scalable-web-apps/header.webp"
 lang: en
 translationGroup: "building-scalable-web-apps"
 ---

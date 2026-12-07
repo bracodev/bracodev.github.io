@@ -9,10 +9,11 @@ const lang = resolveLocale(Astro.params.lang);
 const otherLang = getOppositeLocale(lang);
 const dictionary = getDictionary(lang);
 const t = dictionary.home;
+const nav = dictionary.nav;
 ---
 
 <BaseLayout
-  title={`BRACODEV | ${lang === "en" ? "Full-Stack & AI Developer" : "Desarrollador Full-Stack & IA"}`}
+  title={t.pageTitle}
   lang={lang}
 >
   <section class="hero" id="hero">
@@ -59,7 +60,7 @@ const t = dictionary.home;
             {t.github}
           </a>
           <a href={`/${otherLang}`} class="btn btn-outline">
-            {lang === "en" ? "Español" : "English"}
+            {nav.switchLanguageLabel}
           </a>
         </div>
       </div>
@@ -140,11 +141,9 @@ const t = dictionary.home;
         <article class="portfolio-project-card">
           <div class="project-number">01</div>
           <div class="project-content">
-            <h3 class="project-title">Tim Hortons Panamá</h3>
+            <h3 class="project-title">{t.projects.timHortons.title}</h3>
             <p class="project-desc">
-              {lang === "en"
-                ? "Enterprise e-commerce platform for Panama's largest coffee chain. Full online ordering system with real-time inventory and payment integration."
-                : "Plataforma de e-commerce empresarial para la cadena de cafés más grande de Panamá. Sistema completo de pedidos en línea con inventario en tiempo real e integración de pagos."}
+              {t.projects.timHortons.description}
             </p>
             <div class="project-tech">
               <span class="tech-badge">
@@ -163,18 +162,16 @@ const t = dictionary.home;
               rel="noopener"
               class="project-link"
             >
-              {lang === "en" ? "View Project ↗" : "Ver Proyecto ↗"}
+              {t.viewProject}
             </a>
           </div>
         </article>
         <article class="portfolio-project-card">
           <div class="project-number">02</div>
           <div class="project-content">
-            <h3 class="project-title">Kuentro</h3>
+            <h3 class="project-title">{t.projects.kuentro.title}</h3>
             <p class="project-desc">
-              {lang === "en"
-                ? "Real-time fundraising and donor management platform. Features live donation tracking, recurring giving, and comprehensive donor dashboards."
-                : "Plataforma de crowdfunding y gestión de donantes en tiempo real. Incluye seguimiento de donaciones en vivo, donaciones recurrentes y painéis completos de donors."}
+              {t.projects.kuentro.description}
             </p>
             <div class="project-tech">
               <span class="tech-badge">
@@ -193,18 +190,16 @@ const t = dictionary.home;
               rel="noopener"
               class="project-link"
             >
-              {lang === "en" ? "View Project ↗" : "Ver Proyecto ↗"}
+              {t.viewProject}
             </a>
           </div>
         </article>
         <article class="portfolio-project-card">
           <div class="project-number">03</div>
           <div class="project-content">
-            <h3 class="project-title">FlexPark</h3>
+            <h3 class="project-title">{t.projects.flexPark.title}</h3>
             <p class="project-desc">
-              {lang === "en"
-                ? "Smart parking management system with real-time space detection, automated payment processing, and mobile app for drivers."
-                : "Sistema inteligente de gestión de estacionamientos con detección de espacios en tiempo real, procesamiento de pagos automatizado y aplicación móvil para conductores."}
+              {t.projects.flexPark.description}
             </p>
             <div class="project-tech">
               <span class="tech-badge">
@@ -223,18 +218,16 @@ const t = dictionary.home;
               rel="noopener"
               class="project-link"
             >
-              {lang === "en" ? "View Project ↗" : "Ver Proyecto ↗"}
+              {t.viewProject}
             </a>
           </div>
         </article>
         <article class="portfolio-project-card">
           <div class="project-number">04</div>
           <div class="project-content">
-            <h3 class="project-title">Diggerso Group</h3>
+            <h3 class="project-title">{t.projects.diggerso.title}</h3>
             <p class="project-desc">
-              {lang === "en"
-                ? "Corporate website with integrated contact management, service showcase, and multi-language support for construction company."
-                : "Sitio web corporativo con gestión de contactos integrada, exhibición de servicios y soporte multilingüe para empresa constructora."}
+              {t.projects.diggerso.description}
             </p>
             <div class="project-tech">
               <span class="tech-badge">
@@ -253,7 +246,7 @@ const t = dictionary.home;
               rel="noopener"
               class="project-link"
             >
-              {lang === "en" ? "View Project ↗" : "Ver Proyecto ↗"}
+              {t.viewProject}
             </a>
           </div>
         </article>
@@ -294,35 +287,16 @@ const t = dictionary.home;
             </svg>
           </div>
           <h3 class="ai-title">
-            {lang === "en" ? "AI Solutions" : "Soluciones de IA"}
-          </h3>
-          <p class="ai-desc">
-            {lang === "en"
-              ? "Integrating cutting-edge AI capabilities into your applications. From chatbots to predictive analytics, I help leverage the power of artificial intelligence."
-              : "Integrando capacidades de IA de vanguardia en tus aplicaciones. Desde chatbots hasta análisis predictivo, ayudo a aprovechar el poder de la inteligencia artificial."}
-          </p>
-          <ul class="ai-list">
-            <li>
-              {lang === "en"
-                ? "Custom AI Agents"
-                : "Agentes de IA Personalizados"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Machine Learning Integration"
-                : "Integración de Machine Learning"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "NLP & Text Processing"
-                : "NLP y Procesamiento de Texto"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Automated Workflows"
-                : "Flujos de Trabajo Automatizados"}
-            </li>
-          </ul>
+              {t.services.categories.ai.title}
+            </h3>
+            <p class="ai-desc">
+              {t.services.categories.ai.description}
+            </p>
+            <ul class="ai-list">
+              {t.services.categories.ai.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
         </div>
 
         <div class="ai-card ai-card-right">
@@ -339,32 +313,15 @@ const t = dictionary.home;
             </svg>
           </div>
           <h3 class="ai-title">
-            {lang === "en" ? "Architecture" : "Arquitectura"}
+            {t.services.categories.architecture.title}
           </h3>
           <p class="ai-desc">
-            {lang === "en"
-              ? "Robust, scalable, and maintainable architecture for enterprise applications. Following best practices and modern design patterns."
-              : "Arquitectura robusta, escalable y mantenible para aplicaciones empresariales. Siguiendo mejores prácticas y patrones de diseño modernos."}
+            {t.services.categories.architecture.description}
           </p>
           <ul class="ai-list">
-            <li>
-              {lang === "en"
-                ? "Microservices Design"
-                : "Diseño de Microservicios"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Cloud-Native Solutions"
-                : "Soluciones Cloud-Native"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Event-Driven Systems"
-                : "Sistemas Dirigidos por Eventos"}
-            </li>
-            <li>
-              {lang === "en" ? "API-First Development" : "Desarrollo API-First"}
-            </li>
+            {t.services.categories.architecture.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
       </div>
@@ -374,9 +331,7 @@ const t = dictionary.home;
       >
         <p style="width: 100%; text-align: center; color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">
           <strong>
-            {lang === "en"
-              ? "Tools I work with:"
-              : "Herramientas con las que trabajo:"}
+            {t.aiToolsLabel}
           </strong>
         </p>
         <span class="tech-badge">
@@ -433,14 +388,11 @@ const t = dictionary.home;
               <line x1="12" y1="17" x2="12" y2="21"></line>
             </svg>
           </div>
-          <h3>{lang === "en" ? "Web Applications" : "Aplicaciones Web"}</h3>
+          <h3>{t.services.categories.webApps.title}</h3>
           <ul>
-            <li>{lang === "en" ? "CRM Systems" : "Sistemas CRM"}</li>
-            <li>{lang === "en" ? "Admin Dashboards" : "Paneles deAdmin"}</li>
-            <li>{lang === "en" ? "SaaS Platforms" : "Plataformas SaaS"}</li>
-            <li>
-              {lang === "en" ? "E-commerce Stores" : "Tiendas E-commerce"}
-            </li>
+            {t.services.categories.webApps.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
 
@@ -460,25 +412,12 @@ const t = dictionary.home;
             </svg>
           </div>
           <h3>
-            {lang === "en"
-              ? "Custom Programming"
-              : "Programación Personalizada"}
+            {t.services.categories.customDev.title}
           </h3>
           <ul>
-            <li>
-              {lang === "en" ? "Custom Web Apps" : "Apps Web Personalizadas"}
-            </li>
-            <li>{lang === "en" ? "API Development" : "Desarrollo de API"}</li>
-            <li>
-              {lang === "en"
-                ? "Third-party Integrations"
-                : "Integraciones de Terceros"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Legacy Modernization"
-                : "Modernización de Legacy"}
-            </li>
+            {t.services.categories.customDev.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
 
@@ -498,21 +437,12 @@ const t = dictionary.home;
             </svg>
           </div>
           <h3>
-            {lang === "en" ? "Bots & Automation" : "Bots y Automatización"}
+            {t.services.categories.bots.title}
           </h3>
           <ul>
-            <li>{lang === "en" ? "Telegram Bots" : "Bots de Telegram"}</li>
-            <li>
-              {lang === "en"
-                ? "WhatsApp Integration"
-                : "Integración con WhatsApp"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Workflow Automation"
-                : "Automatización de Flujos"}
-            </li>
-            <li>{lang === "en" ? "Scheduled Tasks" : "Tareas Programadas"}</li>
+            {t.services.categories.bots.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
 
@@ -532,18 +462,11 @@ const t = dictionary.home;
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
             </svg>
           </div>
-          <h3>{lang === "en" ? "Websites & SEO" : "Sitios Web y SEO"}</h3>
+          <h3>{t.services.categories.websites.title}</h3>
           <ul>
-            <li>
-              {lang === "en" ? "Corporate Websites" : "Sitios Corporativos"}
-            </li>
-            <li>{lang === "en" ? "Landing Pages" : "Landing Pages"}</li>
-            <li>{lang === "en" ? "SEO Optimization" : "Optimización SEO"}</li>
-            <li>
-              {lang === "en"
-                ? "WordPress Development"
-                : "Desarrollo con WordPress"}
-            </li>
+            {t.services.categories.websites.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
 
@@ -561,22 +484,11 @@ const t = dictionary.home;
               <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"></path>
             </svg>
           </div>
-          <h3>{lang === "en" ? "AI Solutions" : "Soluciones de IA"}</h3>
+          <h3>{t.services.categories.ai.title}</h3>
           <ul>
-            <li>
-              {lang === "en" ? "AI Chat Assistants" : "Asistentes de Chat IA"}
-            </li>
-            <li>
-              {lang === "en"
-                ? "Smart Automations"
-                : "Automatizaciones Inteligentes"}
-            </li>
-            <li>{lang === "en" ? "Data Analysis" : "Análisis de Datos"}</li>
-            <li>
-              {lang === "en"
-                ? "MCP Server Integration"
-                : "Integración con Servidor MCP"}
-            </li>
+            {t.services.categories.ai.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
 
@@ -594,16 +506,11 @@ const t = dictionary.home;
               <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
             </svg>
           </div>
-          <h3>{lang === "en" ? "Cloud & DevOps" : "Cloud y DevOps"}</h3>
+          <h3>{t.services.categories.cloud.title}</h3>
           <ul>
-            <li>
-              {lang === "en" ? "AWS Infrastructure" : "Infraestructura AWS"}
-            </li>
-            <li>{lang === "en" ? "CI/CD Pipelines" : "Pipelines CI/CD"}</li>
-            <li>{lang === "en" ? "Serverless Apps" : "Apps Serverless"}</li>
-            <li>
-              {lang === "en" ? "Docker & Kubernetes" : "Docker y Kubernetes"}
-            </li>
+            {t.services.categories.cloud.items.map((item) => (
+              <li>{item}</li>
+            ))}
           </ul>
         </div>
       </div>
@@ -616,9 +523,7 @@ const t = dictionary.home;
         <span class="section-label">{t.contactLabel}</span>
         <h2 class="contact-title">{t.contactTitle}</h2>
         <p class="contact-text">
-          {lang === "en"
-            ? "I'm currently available for freelance projects and full-time opportunities. Let's discuss how I can help bring your vision to life."
-            : "Actualmente estoy disponible para proyectos freelance y oportunidades de tiempo completo. Discutamos cómo puedo ayudarte a hacer realidad tu visión."}
+          {t.contactText}
         </p>
         <a
           href="mailto:hello@bracodev.com"
@@ -632,16 +537,14 @@ const t = dictionary.home;
       <div class="contact-testimonial">
         <blockquote class="testimonial">
           "
-          {lang === "en"
-            ? "Working with BRACODEV transformed our digital presence. The attention to detail and technical expertise exceeded all expectations."
-            : "Trabajar con BRACODEV transformó nuestra presencia digital. La atención al detalle y la experiencia técnica superaron todas las expectativas."}
+          {t.services.testimonial.quote}
           "
         </blockquote>
         <cite class="testimonial-author">
           <strong>
-            {lang === "en" ? "Client Testimonial" : "Testimonio de Cliente"}
+            {t.services.testimonial.label}
           </strong>
-          <span>{lang === "en" ? "Various Companies" : "Varias Empresas"}</span>
+          <span>{t.services.testimonial.company}</span>
         </cite>
       </div>
 

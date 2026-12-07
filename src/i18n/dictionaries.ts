@@ -18,7 +18,7 @@ export const uiDictionaries = {
       portfolio: "Portfolio",
       blog: "Blog",
       contactCta: "Contact Me ↗",
-      switchLanguageLabel: "Español",
+      switchLanguageLabel: "ES",
     },
     footer: {
       tagline: "Built with ☕ and code",
@@ -33,6 +33,7 @@ export const uiDictionaries = {
       description:
         "Building scalable digital experiences with modern technologies specializing in enterprise solutions, cloud architecture, and AI integration.",
       viewProjects: "View Projects",
+      viewProject: "View Project ↗",
       github: "GitHub",
       aboutLabel: "ABOUT ME",
       aboutTitle: "Building robust solutions for complex challenges",
@@ -57,7 +58,71 @@ export const uiDictionaries = {
       contactText:
         "I'm currently available for freelance projects and full-time opportunities. Let's discuss how I can help bring your vision to life.",
       contactBtn: "Get in Touch",
-      viewMore: "View More Projects →"
+      viewMore: "View More Projects →",
+      services: {
+        eyebrow: "WHAT I CAN BUILD",
+        title: "From Idea to Reality",
+        subtitle: "Custom solutions tailored to your business needs, powered by modern technologies and AI.",
+        categories: {
+          webApps: {
+            title: "Web Applications",
+            description: "Building responsive, scalable web applications for enterprises and startups. From CRM systems to e-commerce platforms.",
+            items: ["CRM Systems", "Admin Dashboards", "SaaS Platforms", "E-commerce Stores", "Custom Web Apps", "API Development"],
+          },
+          bots: {
+            title: "Bots & Automation",
+            description: "Automating workflows and enhancing communication through intelligent bot integrations.",
+            items: ["Telegram Bots", "WhatsApp Integration", "Workflow Automation", "Scheduled Tasks"],
+          },
+          websites: {
+            title: "Websites & SEO",
+            description: "Professional websites optimized for search engines and conversion.",
+            items: ["Corporate Websites", "Landing Pages", "SEO Optimization", "WordPress Development"],
+          },
+          ai: {
+            title: "AI Solutions",
+            description: "Integrating cutting-edge AI capabilities into your applications. From chatbots to predictive analytics, I help leverage the power of artificial intelligence.",
+            items: ["Custom AI Agents", "Machine Learning Integration", "NLP & Text Processing", "Automated Workflows"],
+          },
+          architecture: {
+            title: "Architecture",
+            description: "Robust, scalable, and maintainable architecture for enterprise applications. Following best practices and modern design patterns.",
+            items: ["Microservices Design", "Cloud-Native Solutions", "Event-Driven Systems", "API-First Development"],
+          },
+          customDev: {
+            title: "Custom Programming",
+            items: ["Custom Web Apps", "API Development", "Third-party Integrations", "Legacy Modernization"],
+          },
+          cloud: {
+            title: "Cloud & DevOps",
+            description: "Scalable cloud infrastructure and automated deployment pipelines.",
+            items: ["AWS Infrastructure", "CI/CD Pipelines", "Serverless Apps", "Docker & Kubernetes"],
+          },
+        },
+        testimonial: {
+          quote: "Working with BRACODEV transformed our digital presence. The attention to detail and technical expertise exceeded all expectations.",
+          label: "Client Testimonial",
+          company: "Various Companies",
+        },
+      },
+      projects: {
+        timHortons: {
+          title: "Tim Hortons Panamá",
+          description: "Enterprise e-commerce platform for Panama's largest coffee chain. Full online ordering system with real-time inventory and payment integration.",
+        },
+        kuentro: {
+          title: "Kuentro",
+          description: "Real-time fundraising and donor management platform. Features live donation tracking, recurring giving, and comprehensive donor dashboards.",
+        },
+        flexPark: {
+          title: "FlexPark",
+          description: "Smart parking management system with real-time space detection, automated payment processing, and mobile app for drivers.",
+        },
+        diggerso: {
+          title: "Diggerso Group",
+          description: "Corporate website with integrated contact management, service showcase, and multi-language support for construction company.",
+        },
+      },
     },
     portfolio: {
       pageTitle:
@@ -73,6 +138,8 @@ export const uiDictionaries = {
       all: "All",
       featured: "Featured Projects",
       loadMore: "Load More Projects",
+      projectsCount: "16 projects",
+      contactLabel: "CONTACT",
       contactTitle: "Have a project in mind?",
       contactText:
         "Available for software architecture, full-stack engineering, DevOps cloud infrastructure, and AI automation projects. Let's discuss how BRACODEV can help.",
@@ -84,7 +151,7 @@ export const uiDictionaries = {
       pageDescription:
         "Technical articles by BRACODEV (BDEV) on scalable SOLID software architecture, high-volume database optimization, AWS cloud infrastructure, DevOps, and AI engineering.",
       eyebrow: "ENGINEERING ARTICLES",
-      heading: "BRACODEV Tech Blog",
+      heading: "Tech Blog",
       subtitle:
         "Deep dives into scalable SOLID architectures, relational & NoSQL database performance, AWS cloud infrastructure, DevOps automation, and AI tooling.",
       searchPlaceholder: "Search articles by topic or tag...",
@@ -111,7 +178,7 @@ export const uiDictionaries = {
       portfolio: "Portafolio",
       blog: "Blog",
       contactCta: "Contáctame ↗",
-      switchLanguageLabel: "English",
+      switchLanguageLabel: "EN",
     },
     footer: {
       tagline: "Hecho con ☕ y código",
@@ -126,6 +193,7 @@ export const uiDictionaries = {
       description:
         "Creando experiencias digitales escalables con tecnologías modernas, especializándome en soluciones empresariales, arquitectura en la nube e integración de IA.",
       viewProjects: "Ver Proyectos",
+      viewProject: "Ver Proyecto ↗",
       github: "GitHub",
       aboutLabel: "SOBRE MÍ",
       aboutTitle: "Construyendo soluciones robustas para desafíos complejos",
@@ -152,7 +220,71 @@ export const uiDictionaries = {
       contactText:
         "Actualmente estoy disponible para proyectos freelance y oportunidades de tiempo completo. Discutamos cómo puedo ayudarte a hacer realidad tu visión.",
       contactBtn: "Contáctame",
-      viewMore: "Ver Más Proyectos →"
+      viewMore: "Ver Más Proyectos →",
+      services: {
+        eyebrow: "QUÉ PUEDO CONSTRUIR",
+        title: "De la Idea a la Realidad",
+        subtitle: "Soluciones personalizadas adaptadas a las necesidades de tu negocio, impulsadas por tecnologías modernas e IA.",
+        categories: {
+          webApps: {
+            title: "Aplicaciones Web",
+            description: "Construyendo aplicaciones web responsivas y escalables para empresas y startups. Desde sistemas CRM hasta plataformas de e-commerce.",
+            items: ["Sistemas CRM", "Paneles de Admin", "Plataformas SaaS", "Tiendas E-commerce", "Apps Web Personalizadas", "Desarrollo de API"],
+          },
+          bots: {
+            title: "Bots y Automatización",
+            description: "Automatizando flujos de trabajo y mejorando la comunicación mediante integraciones de bots inteligentes.",
+            items: ["Bots de Telegram", "Integración con WhatsApp", "Automatización de Flujos", "Tareas Programadas"],
+          },
+          websites: {
+            title: "Sitios Web y SEO",
+            description: "Sitios web profesionales optimizados para motores de búsqueda y conversión.",
+            items: ["Sitios Corporativos", "Landing Pages", "Optimización SEO", "Desarrollo con WordPress"],
+          },
+          ai: {
+            title: "Soluciones de IA",
+            description: "Integrando capacidades de IA de vanguardia en tus aplicaciones. Desde chatbots hasta análisis predictivo, ayudo a aprovechar el poder de la inteligencia artificial.",
+            items: ["Agentes de IA Personalizados", "Integración de Machine Learning", "NLP y Procesamiento de Texto", "Flujos de Trabajo Automatizados"],
+          },
+          architecture: {
+            title: "Arquitectura",
+            description: "Arquitectura robusta, escalable y mantenible para aplicaciones empresariales. Siguiendo mejores prácticas y patrones de diseño modernos.",
+            items: ["Diseño de Microservicios", "Soluciones Cloud-Native", "Sistemas Dirigidos por Eventos", "Desarrollo API-First"],
+          },
+          customDev: {
+            title: "Programación Personalizada",
+            items: ["Apps Web Personalizadas", "Desarrollo de API", "Integraciones de Terceros", "Modernización de Legacy"],
+          },
+          cloud: {
+            title: "Cloud y DevOps",
+            description: "Infraestructura cloud escalable y pipelines de despliegue automatizados.",
+            items: ["Infraestructura AWS", "Pipelines CI/CD", "Apps Serverless", "Docker y Kubernetes"],
+          },
+        },
+        testimonial: {
+          quote: "Trabajar con BRACODEV transformó nuestra presencia digital. La atención al detalle y la experiencia técnica superaron todas las expectativas.",
+          label: "Testimonio de Cliente",
+          company: "Varias Empresas",
+        },
+      },
+      projects: {
+        timHortons: {
+          title: "Tim Hortons Panamá",
+          description: "Plataforma de e-commerce empresarial para la cadena de cafés más grande de Panamá. Sistema completo de pedidos en línea con inventario en tiempo real e integración de pagos.",
+        },
+        kuentro: {
+          title: "Kuentro",
+          description: "Plataforma de crowdfunding y gestión de donantes en tiempo real. Incluye seguimiento de donaciones en vivo, donaciones recurrentes y painéis completos de donors.",
+        },
+        flexPark: {
+          title: "FlexPark",
+          description: "Sistema inteligente de gestión de estacionamientos con detección de espacios en tiempo real, procesamiento de pagos automatizado y aplicación móvil para conductores.",
+        },
+        diggerso: {
+          title: "Diggerso Group",
+          description: "Sitio web corporativo con gestión de contactos integrada, exhibición de servicios y soporte multilingüe para empresa constructora.",
+        },
+      },
     },
     portfolio: {
       pageTitle:
@@ -168,6 +300,8 @@ export const uiDictionaries = {
       all: "Todos",
       featured: "Proyectos Destacados",
       loadMore: "Cargar Más Proyectos",
+      projectsCount: "16 proyectos",
+      contactLabel: "CONTACTO",
       contactTitle: "¿Tienes un proyecto en mente?",
       contactText:
         "Disponible para consultoría en arquitectura de software, desarrollo full-stack, infraestructura DevOps en la nube e integración de IA. Conversemos sobre tu proyecto.",
@@ -179,7 +313,7 @@ export const uiDictionaries = {
       pageDescription:
         "Artículos técnicos de BRACODEV (BDEV) sobre arquitectura de software escalable SOLID, optimización de bases de datos de alto volumen, infraestructura AWS, DevOps e ingeniería con IA.",
       eyebrow: "ARTÍCULOS DE INGENIERÍA",
-      heading: "Blog Técnico BRACODEV",
+      heading: "Blog",
       subtitle:
         "Análisis profundos sobre arquitectura escalable SOLID, rendimiento en bases de datos relacionales y NoSQL, infraestructura cloud en AWS, automatización DevOps y herramientas de IA.",
       searchPlaceholder: "Buscar artículos por tema o etiqueta...",
