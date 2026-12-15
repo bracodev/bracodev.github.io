@@ -1,77 +1,89 @@
 ---
-import '../styles/form.css';
+import "../styles/form.css";
 
-type SupportedLanguage = 'en' | 'es';
+type SupportedLanguage = "en" | "es";
 
 interface Props {
   modalId?: string;
   lang?: SupportedLanguage;
 }
 
-const { modalId = 'bdevContactDialog', lang = 'en' } = Astro.props;
+const { modalId = "bdevContactDialog", lang = "en" } = Astro.props;
 
 const modalTranslations = {
   en: {
-    eyebrow: 'CONTACT',
-    heading: 'Have a project in mind?',
-    closeAriaLabel: 'Close contact modal',
-    nameLabel: 'Name',
-    namePlaceholder: 'Your name',
-    emailLabel: 'Email',
-    emailPlaceholder: 'you@company.com',
-    project_typeLabel: 'Project Type',
+    eyebrow: "CONTACT",
+    heading: "Have a project in mind?",
+    closeAriaLabel: "Close contact modal",
+    nameLabel: "Name",
+    namePlaceholder: "Your name",
+    emailLabel: "Email",
+    emailPlaceholder: "you@company.com",
+    project_typeLabel: "Project Type",
     projectOptions: [
-      'Custom Web App / SaaS',
-      'AI Solutions & Automation',
-      'Cloud & DevOps Architecture',
-      'Full-Time / Consulting Role'
+      "Custom Web App / SaaS",
+      "AI Solutions & Automation",
+      "Cloud & DevOps Architecture",
+      "Full-Time / Consulting Role",
     ],
-    messageLabel: 'Message',
-    messagePlaceholder: 'Tell me about your project, stack, or timeline...',
-    submitButton: 'Send Message',
-    validationName: 'Please enter your name.',
-    validationEmail: 'Please enter a valid email address.',
-    validationMessage: 'Message must contain at least 10 characters.',
-    statusSending: 'Sending message...',
-    statusSuccess: 'Message received. I will get back to you soon.',
-    statusError: 'Failed to send message. Please try again.'
+    messageLabel: "Message",
+    messagePlaceholder: "Tell me about your project, stack, or timeline...",
+    submitButton: "Send Message",
+    validationName: "Please enter your name.",
+    validationEmail: "Please enter a valid email address.",
+    validationMessage: "Message must contain at least 10 characters.",
+    statusSending: "Sending message...",
+    statusSuccess: "Message received. I will get back to you soon.",
+    statusError: "Failed to send message. Please try again.",
   },
   es: {
-    eyebrow: 'CONTACTO',
-    heading: '¿Tienes un proyecto en mente?',
-    closeAriaLabel: 'Cerrar ventana de contacto',
-    nameLabel: 'Nombre',
-    namePlaceholder: 'Tu nombre',
-    emailLabel: 'Correo electrónico',
-    emailPlaceholder: 'tu@empresa.com',
-    project_typeLabel: 'Tipo de proyecto',
+    eyebrow: "CONTACTO",
+    heading: "¿Tienes un proyecto en mente?",
+    closeAriaLabel: "Cerrar ventana de contacto",
+    nameLabel: "Nombre",
+    namePlaceholder: "Tu nombre",
+    emailLabel: "Correo electrónico",
+    emailPlaceholder: "tu@empresa.com",
+    project_typeLabel: "Tipo de proyecto",
     projectOptions: [
-      'Aplicación Web / SaaS a medida',
-      'Soluciones de IA y Automatización',
-      'Arquitectura Cloud y DevOps',
-      'Rol Tiempo Completo / Consultoría'
+      "Aplicación Web / SaaS a medida",
+      "Soluciones de IA y Automatización",
+      "Arquitectura Cloud y DevOps",
+      "Rol Tiempo Completo / Consultoría",
     ],
-    messageLabel: 'Mensaje',
-    messagePlaceholder: 'Cuéntame sobre tu proyecto, stack o tiempos estimados...',
-    submitButton: 'Enviar mensaje',
-    validationName: 'Por favor, ingresa tu nombre.',
-    validationEmail: 'Por favor, ingresa un correo electrónico válido.',
-    validationMessage: 'El mensaje debe contener al menos 10 caracteres.',
-    statusSending: 'Enviando mensaje...',
-    statusSuccess: 'Mensaje recibido. Me pondré en contacto contigo pronto.',
-    statusError: 'No se pudo enviar el mensaje. Inténtalo de nuevo.'
-  }
+    messageLabel: "Mensaje",
+    messagePlaceholder:
+      "Cuéntame sobre tu proyecto, stack o tiempos estimados...",
+    submitButton: "Enviar mensaje",
+    validationName: "Por favor, ingresa tu nombre.",
+    validationEmail: "Por favor, ingresa un correo electrónico válido.",
+    validationMessage: "El mensaje debe contener al menos 10 caracteres.",
+    statusSending: "Enviando mensaje...",
+    statusSuccess: "Mensaje recibido. Me pondré en contacto contigo pronto.",
+    statusError: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+  },
 } as const;
 
 const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
+const headingElementId = `${modalId}-heading`;
+const nameInputId = `${modalId}-full-name`;
+const emailInputId = `${modalId}-email`;
+const projectTypeInputId = `${modalId}-project-type`;
+const messageInputId = `${modalId}-message`;
 ---
 
-<dialog id={modalId} class="bdev-contact-dialog" aria-labelledby="bdevModalHeading">
+<dialog
+  id={modalId}
+  class="bdev-contact-dialog"
+  aria-labelledby={headingElementId}
+>
   <div class="bdev-modal-surface">
     <header class="bdev-modal-header">
       <div>
         <span class="bdev-modal-eyebrow">{activeCopy.eyebrow}</span>
-        <h2 id="bdevModalHeading" class="bdev-modal-title">{activeCopy.heading}</h2>
+        <h2 id={headingElementId} class="bdev-modal-title">
+          {activeCopy.heading}
+        </h2>
       </div>
       <button
         type="button"
@@ -79,7 +91,17 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
         data-close-contact-modal
         aria-label={activeCopy.closeAriaLabel}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -87,7 +109,8 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
     </header>
 
     <form
-      id="bdevFirestoreContactForm"
+      action="javascript:void(0);"
+      data-firestore-contact-form
       class="bdev-contact-form"
       data-validation-name={activeCopy.validationName}
       data-validation-email={activeCopy.validationEmail}
@@ -99,10 +122,12 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
     >
       <div class="bdev-form-grid">
         <div class="bdev-field-group">
-          <label for="full_name" class="bdev-field-label">{activeCopy.nameLabel}</label>
+          <label for={nameInputId} class="bdev-field-label">
+            {activeCopy.nameLabel}
+          </label>
           <input
             type="text"
-            id="full_name"
+            id={nameInputId}
             name="full_name"
             class="bdev-field-control"
             placeholder={activeCopy.namePlaceholder}
@@ -111,10 +136,12 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
         </div>
 
         <div class="bdev-field-group">
-          <label for="email" class="bdev-field-label">{activeCopy.emailLabel}</label>
+          <label for={emailInputId} class="bdev-field-label">
+            {activeCopy.emailLabel}
+          </label>
           <input
             type="email"
-            id="email"
+            id={emailInputId}
             name="email"
             class="bdev-field-control"
             placeholder={activeCopy.emailPlaceholder}
@@ -124,8 +151,14 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
       </div>
 
       <div class="bdev-field-group">
-        <label for="project_type" class="bdev-field-label">{activeCopy.project_typeLabel}</label>
-        <select id="project_type" name="project_type" class="bdev-field-control bdev-select-control">
+        <label for={projectTypeInputId} class="bdev-field-label">
+          {activeCopy.project_typeLabel}
+        </label>
+        <select
+          id={projectTypeInputId}
+          name="project_type"
+          class="bdev-field-control bdev-select-control"
+        >
           {activeCopy.projectOptions.map((optionLabel) => (
             <option value={optionLabel}>{optionLabel}</option>
           ))}
@@ -133,9 +166,11 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
       </div>
 
       <div class="bdev-field-group">
-        <label for="message_area" class="bdev-field-label">{activeCopy.messageLabel}</label>
+        <label for={messageInputId} class="bdev-field-label">
+          {activeCopy.messageLabel}
+        </label>
         <textarea
-          id="message_area"
+          id={messageInputId}
           name="message"
           class="bdev-field-control bdev-textarea-control"
           rows="4"
@@ -153,10 +188,24 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
       />
 
       <div class="bdev-modal-actions">
-        <p id="bdevSubmissionFeedback" class="bdev-feedback-text" aria-live="polite"></p>
-        <button type="submit" id="bdevSubmitFormButton" class="bdev-primary-cta">
+        <p
+          data-submission-feedback
+          class="bdev-feedback-text"
+          aria-live="polite"
+        ></p>
+        <button type="submit" data-submit-form-button class="bdev-primary-cta">
           <span>{activeCopy.submitButton}</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <line x1="7" y1="17" x2="17" y2="7"></line>
             <polyline points="7 7 17 7 17 17"></polyline>
           </svg>
@@ -167,25 +216,28 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
 </dialog>
 
 <script>
-  import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-  import { firestoreDatabase } from '../lib/firebaseClient';
+  import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+  import { firestoreDatabase } from "../lib/firebaseClient";
 
-  function toggleModalDialog(dialogElement: HTMLDialogElement | null, shouldOpen: boolean) {
+  function toggleModalDialog(
+    dialogElement: HTMLDialogElement | null,
+    shouldOpen: boolean,
+  ) {
     if (!dialogElement) return;
 
     if (shouldOpen) {
       dialogElement.showModal();
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
       dialogElement.close();
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
   }
 
   function updateStatusFeedback(
     feedbackElement: HTMLElement | null,
     message: string,
-    status: 'idle' | 'loading' | 'success' | 'error'
+    status: "idle" | "loading" | "success" | "error",
   ) {
     if (!feedbackElement) return;
     feedbackElement.textContent = message;
@@ -193,122 +245,152 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
   }
 
   function validateSubmissionInputs(
-    full_name: string,
+    fullName: string,
     email: string,
     message: string,
-    localizedMessages: DOMStringMap
+    localizedMessages: DOMStringMap,
   ): string | null {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (full_name.length < 2) {
-      return localizedMessages.validationName || 'Please enter your name.';
+    if (fullName.length < 2) {
+      return localizedMessages.validationName || "Please enter your name.";
     }
 
     if (!emailPattern.test(email)) {
-      return localizedMessages.validationEmail || 'Please enter a valid email address.';
+      return (
+        localizedMessages.validationEmail ||
+        "Please enter a valid email address."
+      );
     }
 
     if (message.length < 10) {
-      return localizedMessages.validationMessage || 'Message must contain at least 10 characters.';
+      return (
+        localizedMessages.validationMessage ||
+        "Message must contain at least 10 characters."
+      );
     }
 
     return null;
   }
 
-  document.addEventListener('click', (clickEvent) => {
+  document.addEventListener("click", (clickEvent) => {
     const clickedTarget = clickEvent.target as HTMLElement | null;
     if (!clickedTarget) return;
 
-    const openTrigger = clickedTarget.closest('[data-open-contact-modal]');
+    const openTrigger = clickedTarget.closest("[data-open-contact-modal]");
     if (openTrigger) {
       clickEvent.preventDefault();
-      const targetModalId = openTrigger.getAttribute('data-target-modal') || 'bdevContactDialog';
-      const targetDialog = document.getElementById(targetModalId) as HTMLDialogElement | null;
+      const targetModalId =
+        openTrigger.getAttribute("data-target-modal") || "bdevContactDialog";
+      const targetDialog = document.getElementById(
+        targetModalId,
+      ) as HTMLDialogElement | null;
       toggleModalDialog(targetDialog, true);
       return;
     }
 
-    const closeTrigger = clickedTarget.closest('[data-close-contact-modal]');
+    const closeTrigger = clickedTarget.closest("[data-close-contact-modal]");
     if (closeTrigger) {
-      const parentDialog = closeTrigger.closest('dialog') as HTMLDialogElement | null;
+      const parentDialog = closeTrigger.closest(
+        "dialog",
+      ) as HTMLDialogElement | null;
       toggleModalDialog(parentDialog, false);
       return;
     }
 
-    if (clickedTarget.tagName === 'DIALOG' && clickedTarget.classList.contains('bdev-contact-dialog')) {
+    if (
+      clickedTarget.tagName === "DIALOG" &&
+      clickedTarget.classList.contains("bdev-contact-dialog")
+    ) {
       toggleModalDialog(clickedTarget as HTMLDialogElement, false);
     }
   });
 
-  document.addEventListener('submit', async (submitEvent) => {
+  document.addEventListener("submit", async (submitEvent) => {
     const submittedForm = submitEvent.target as HTMLFormElement | null;
-    if (!submittedForm || submittedForm.id !== 'bdevFirestoreContactForm') return;
+    if (
+      !submittedForm ||
+      !submittedForm.hasAttribute("data-firestore-contact-form")
+    )
+      return;
 
     submitEvent.preventDefault();
 
-    const submitButton = submittedForm.querySelector('#bdevSubmitFormButton') as HTMLButtonElement | null;
-    const feedbackElement = submittedForm.querySelector('#bdevSubmissionFeedback') as HTMLParagraphElement | null;
-    const parentDialog = submittedForm.closest('dialog') as HTMLDialogElement | null;
+    const submitButton = submittedForm.querySelector(
+      "[data-submit-form-button]",
+    ) as HTMLButtonElement | null;
+    const feedbackElement = submittedForm.querySelector(
+      "[data-submission-feedback]",
+    ) as HTMLParagraphElement | null;
+    const parentDialog = submittedForm.closest(
+      "dialog",
+    ) as HTMLDialogElement | null;
     const localizedMessages = submittedForm.dataset;
 
     const formData = new FormData(submittedForm);
-    const honeypotValue = String(formData.get('honeypotVerification') || '');
+    const honeypotValue = String(formData.get("honeypotVerification") || "");
 
     if (honeypotValue) {
       return;
     }
 
-    const full_name = String(formData.get('full_name') || '').trim();
-    const email = String(formData.get('email') || '').trim();
-    const project_type = String(formData.get('project_type') || '').trim();
-    const message = String(formData.get('message') || '').trim();
+    const fullName = String(formData.get("full_name") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const projectType = String(formData.get("project_type") || "").trim();
+    const message = String(formData.get("message") || "").trim();
 
     const validationError = validateSubmissionInputs(
-      full_name,
+      fullName,
       email,
       message,
-      localizedMessages
+      localizedMessages,
     );
 
     if (validationError) {
-      updateStatusFeedback(feedbackElement, validationError, 'error');
+      updateStatusFeedback(feedbackElement, validationError, "error");
       return;
     }
 
     if (submitButton) {
       submitButton.disabled = true;
     }
-    updateStatusFeedback(feedbackElement, localizedMessages.statusSending || 'Sending message...', 'loading');
+    updateStatusFeedback(
+      feedbackElement,
+      localizedMessages.statusSending || "Sending message...",
+      "loading",
+    );
 
     try {
-      await addDoc(collection(firestoreDatabase, 'contact_submissions'), {
-        full_name: full_name,
+      await addDoc(collection(firestoreDatabase, "contact_submissions"), {
+        full_name: fullName,
         email: email,
-        project_type: project_type,
+        project_type: projectType,
         message: message,
-        language: document.documentElement.lang || 'en',
+        language: document.documentElement.lang || "en",
         origin: window.location.href,
-        status: 'unread',
-        created_at: serverTimestamp()
+        status: "unread",
+        created_at: serverTimestamp(),
       });
 
       submittedForm.reset();
       updateStatusFeedback(
         feedbackElement,
-        localizedMessages.statusSuccess || 'Message received. I will get back to you soon.',
-        'success'
+        localizedMessages.statusSuccess ||
+          "Message received. I will get back to you soon.",
+        "success",
       );
 
       window.setTimeout(() => {
         toggleModalDialog(parentDialog, false);
-        updateStatusFeedback(feedbackElement, '', 'idle');
+        updateStatusFeedback(feedbackElement, "", "idle");
       }, 1800);
     } catch (firestoreError) {
-      console.error('Firestore submission error:', firestoreError);
+      console.error("Firestore submission error:", firestoreError);
       updateStatusFeedback(
         feedbackElement,
-        localizedMessages.statusError || 'Failed to send message. Please try again.',
-        'error'
+        localizedMessages.statusError ||
+          "Failed to send message. Please try again.",
+        "error",
       );
     } finally {
       if (submitButton) {
@@ -316,5 +398,4 @@ const activeCopy = modalTranslations[lang] ?? modalTranslations.en;
       }
     }
   });
-
 </script>
