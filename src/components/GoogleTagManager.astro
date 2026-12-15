@@ -1,0 +1,20 @@
+---
+interface Props {
+  trackingId?: string;
+}
+
+const { trackingId = "GTM-WXVNKDRF" } = Astro.props;
+
+const tagManagerScriptUrl = `https://www.googletagmanager.com/gtag/js?id=${trackingId}`;
+---
+
+<link rel="preconnect" href="https://www.googletagmanager.com" />
+<script is:inline async src={tagManagerScriptUrl}></script>
+<script is:inline define:vars={{ trackingId }}>
+  window.dataLayer = window.dataLayer || [];
+  function pushTagEvent() {
+    window.dataLayer.push(arguments);
+  }
+  pushTagEvent("js", new Date());
+  pushTagEvent("config", trackingId);
+</script>
