@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-const siteUrl = "https://bracodev.github.io";
+const siteUrl = "https://braco.dev";
 const defaultLocale = "es";
 const supportedLocales = ["es", "en"];
 
