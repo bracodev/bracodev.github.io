@@ -25,7 +25,7 @@ export default defineConfig({
 
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'viewport',
+    defaultStrategy: "viewport",
   },
 
   build: {
@@ -41,6 +41,7 @@ export default defineConfig({
           en: "en-US",
         },
       },
+      filter: (page) => !page.includes("/admin")
     }),
-  ]
+  ],
 });
