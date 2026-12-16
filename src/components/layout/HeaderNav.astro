@@ -35,10 +35,7 @@ const { langPath, switchLanguageUrl, navigationCopy } = Astro.props;
       <a href={`${langPath}/blog`}>{navigationCopy.blog}</a>
     </nav>
 
-    <div
-      class="mobile-menu-actions"
-      style="display: flex; align-items: center; gap: 1rem;"
-    >
+    <div class="mobile-menu-actions">
       <a href={switchLanguageUrl} class="lang-btn">
         {navigationCopy.switchLanguageLabel}
       </a>

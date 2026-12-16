@@ -123,7 +123,7 @@ const activeCopy = hubCopy[currentLocale] ?? hubCopy.en;
 
 <style>
   .oss-hub-section {
-    padding: 7rem 0 5rem;
+    padding: clamp(6rem, 10vw, 7.5rem) 0 4.5rem;
   }
 
   .oss-hub-header {
@@ -147,7 +147,7 @@ const activeCopy = hubCopy[currentLocale] ?? hubCopy.en;
 
   .oss-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
     gap: 1.5rem;
   }
 
