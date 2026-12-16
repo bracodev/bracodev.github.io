@@ -1,0 +1,51 @@
+---
+import type { SupportedLocale } from "../../i18n/locales";
+import type { OpenSourceRepositoryItem } from "../../data/openSourceProjects";
+
+interface Props {
+  baseUrl: string;
+  pageUrl: string;
+  currentLocale: SupportedLocale;
+  repositories: OpenSourceRepositoryItem[];
+}
+
+const { baseUrl, pageUrl, currentLocale, repositories } = Astro.props;
+const normalizedBaseUrl = baseUrl.replace(/\/$/, "");
+
+const softwareCatalogGraph = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "@id": `${pageUrl}#software-catalog`,
+  name:
+    currentLocale === "es"
+      ? "Herramientas Open Source y Skills de IA — BRACODEV IA"
+      : "Open Source Developer Tools & AI Agent Skills — BRACODEV IA",
+  url: pageUrl,
+  numberOfItems: repositories.length,
+  itemListElement: repositories.map((repositoryItem, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": "SoftwareSourceCode",
+      name: repositoryItem.name,
+      description: repositoryItem.summary[currentLocale],
+      codeRepository: repositoryItem.repositoryUrl,
+      url: repositoryItem.repositoryUrl,
+      version: repositoryItem.version,
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      programmingLanguage: repositoryItem.technologies,
+      author: {
+        "@id": `${normalizedBaseUrl}/#person`,
+      },
+      maintainer: {
+        "@id": `${normalizedBaseUrl}/#brand`,
+      },
+    },
+  })),
+};
+---
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify(softwareCatalogGraph)}
+/>

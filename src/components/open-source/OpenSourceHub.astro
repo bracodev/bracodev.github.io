@@ -1,0 +1,328 @@
+---
+import type { SupportedLocale } from "../../i18n/locales";
+import {
+  bracodevIaOrganizationUrl,
+  openSourceRepositories,
+} from "../../data/openSourceProjects";
+
+interface Props {
+  currentLocale: SupportedLocale;
+}
+
+const { currentLocale } = Astro.props;
+
+const hubCopy = {
+  es: {
+    eyebrow: "OPEN SOURCE & IA",
+    title: "Herramientas para Agentes de Código y Auditoría DevOps",
+    subtitle:
+      "Skills modulares para OpenCode, reglas de verificación estática y modelos compactos para Ollama desarrollados bajo la organización BRACODEV IA.",
+    organizationCta: "Ver organización en GitHub",
+    repositoryCta: "Explorar repositorio",
+    copyCommandLabel: "Copiar comando",
+    copiedCommandLabel: "Copiado",
+    licenseLabel: "Licencia",
+  },
+  en: {
+    eyebrow: "OPEN SOURCE & AI",
+    title: "AI Coding Agent Skills & DevOps Auditing Tools",
+    subtitle:
+      "Modular skills for OpenCode, static verification rules, and compact Ollama models built under the BRACODEV IA organization.",
+    organizationCta: "View organization on GitHub",
+    repositoryCta: "Explore repository",
+    copyCommandLabel: "Copy command",
+    copiedCommandLabel: "Copied",
+    licenseLabel: "License",
+  },
+} as const;
+
+const activeCopy = hubCopy[currentLocale] ?? hubCopy.en;
+---
+
+<section class="oss-hub-section">
+  <div class="container">
+    <header class="oss-hub-header">
+      <span class="section-eyebrow">{activeCopy.eyebrow}</span>
+      <h1 class="oss-hub-title">{activeCopy.title}</h1>
+      <p class="oss-hub-subtitle">{activeCopy.subtitle}</p>
+      <div class="oss-hub-actions">
+        <a
+          href={bracodevIaOrganizationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          {activeCopy.organizationCta}
+        </a>
+      </div>
+    </header>
+
+    <div class="oss-grid">
+      {openSourceRepositories.map((repository) => (
+        <article class="oss-card" id={repository.slug}>
+          <div class="oss-card-top">
+            <span class="oss-badge">{repository.category[currentLocale]}</span>
+            <span class="oss-meta">
+              v{repository.version} · {activeCopy.licenseLabel}:{" "}
+              {repository.license}
+            </span>
+          </div>
+
+          <h2 class="oss-card-title">
+            <a
+              href={repository.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {repository.name}
+            </a>
+          </h2>
+
+          <p class="oss-card-summary">{repository.summary[currentLocale]}</p>
+
+          <ul class="oss-highlights">
+            {repository.highlights[currentLocale].map((highlightText) => (
+              <li>{highlightText}</li>
+            ))}
+          </ul>
+
+          <div class="oss-tech-list">
+            {repository.technologies.map((techName) => (
+              <span class="oss-tech-tag">{techName}</span>
+            ))}
+          </div>
+
+          <div class="oss-install-box">
+            <code>{repository.installCommand}</code>
+            <button
+              type="button"
+              class="oss-copy-btn"
+              data-copy-command={repository.installCommand}
+              data-label-default={activeCopy.copyCommandLabel}
+              data-label-copied={activeCopy.copiedCommandLabel}
+            >
+              {activeCopy.copyCommandLabel}
+            </button>
+          </div>
+
+          <div class="oss-card-footer">
+            <a
+              href={repository.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="oss-repo-link"
+            >
+              {activeCopy.repositoryCta} ↗
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .oss-hub-section {
+    padding: 7rem 0 5rem;
+  }
+
+  .oss-hub-header {
+    max-width: 760px;
+    margin: 0 auto 3.5rem;
+    text-align: center;
+  }
+
+  .oss-hub-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .oss-hub-subtitle {
+    opacity: 0.85;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+  }
+
+  .oss-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .oss-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.75rem;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(8px);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .oss-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(6, 182, 212, 0.55);
+  }
+
+  .oss-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .oss-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+  }
+
+  .oss-meta {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  .oss-card-title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 1.2rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .oss-card-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .oss-card-title a:hover {
+    color: #22d3ee;
+  }
+
+  .oss-card-summary {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    opacity: 0.9;
+    margin-bottom: 1rem;
+  }
+
+  .oss-highlights {
+    margin: 0 0 1.25rem;
+    padding-left: 1.15rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+
+  .oss-highlights li + li {
+    margin-top: 0.35rem;
+  }
+
+  .oss-tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .oss-tech-tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .oss-install-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    background: rgba(2, 6, 23, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    margin-bottom: 1.25rem;
+  }
+
+  .oss-install-box code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .oss-copy-btn {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    background: transparent;
+    color: #22d3ee;
+    cursor: pointer;
+  }
+
+  .oss-copy-btn:hover {
+    background: rgba(6, 182, 212, 0.15);
+  }
+
+  .oss-card-footer {
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.15);
+  }
+
+  .oss-repo-link {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #22d3ee;
+    text-decoration: none;
+  }
+
+  .oss-repo-link:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script is:inline>
+  function setupCopyCommandButtons() {
+    const copyButtons = document.querySelectorAll("[data-copy-command]");
+
+    copyButtons.forEach(function (buttonElement) {
+      buttonElement.addEventListener("click", async function () {
+        const commandToCopy =
+          buttonElement.getAttribute("data-copy-command") || "";
+        const defaultLabel =
+          buttonElement.getAttribute("data-label-default") || "Copy";
+        const copiedLabel =
+          buttonElement.getAttribute("data-label-copied") || "Copied";
+
+        if (!commandToCopy || !navigator.clipboard) {
+          return;
+        }
+
+        await navigator.clipboard.writeText(commandToCopy);
+        buttonElement.textContent = copiedLabel;
+
+        window.setTimeout(function () {
+          buttonElement.textContent = defaultLabel;
+        }, 1800);
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupCopyCommandButtons);
+  if (document.readyState === "complete") {
+    setupCopyCommandButtons();
+  }
+</script>

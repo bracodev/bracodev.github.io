@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import OpenSourceHub from "../../components/open-source/OpenSourceHub.astro";
+import SoftwareCatalogSchema from "../../components/seo/SoftwareCatalogSchema.astro";
+import { openSourceRepositories } from "../../data/openSourceProjects";
+import {
+  supportedLocales,
+  getOppositeLocale,
+  resolveLocale,
+  type SupportedLocale,
+} from "../../i18n/locales";
+
+export function getStaticPaths() {
+  return supportedLocales.map((localeCode) => ({
+    params: { lang: localeCode },
+  }));
+}
+
+const activeLocale: SupportedLocale = resolveLocale(Astro.params.lang);
+const oppositeLocale: SupportedLocale = getOppositeLocale(activeLocale);
+const baseUrl = (Astro.site?.toString() ?? "https://braco.dev").replace(
+  /\/$/,
+  "",
+);
+const currentPageUrl = `${baseUrl}/${activeLocale}/open-source`;
+const alternatePageUrl = `${baseUrl}/${oppositeLocale}/open-source`;
+
+const pageMetadata = {
+  es: {
+    title: "Open Source & Skills de IA | BRACODEV (Brayan Rincón)",
+    description:
+      "Catálogo de herramientas open-source, skills para agentes de IA en OpenCode, auditores DevOps y modelos compactos Ollama creados por Brayan Rincón (BRACODEV IA).",
+  },
+  en: {
+    title: "Open Source & AI Agent Skills | BRACODEV (Brayan Rincón)",
+    description:
+      "Catalog of open-source developer tools, OpenCode AI agent skills, DevOps static auditors, and compact Ollama models maintained by Brayan Rincón (BRACODEV IA).",
+  },
+} as const;
+
+const activeMetadata = pageMetadata[activeLocale];
+---
+
+<BaseLayout
+  title={activeMetadata.title}
+  lang={activeLocale}
+  description={activeMetadata.description}
+  canonicalUrl={currentPageUrl}
+  alternateUrl={alternatePageUrl}
+>
+  <SoftwareCatalogSchema
+    baseUrl={baseUrl}
+    pageUrl={currentPageUrl}
+    currentLocale={activeLocale}
+    repositories={openSourceRepositories}
+  />
+  <OpenSourceHub currentLocale={activeLocale} />
+</BaseLayout>
