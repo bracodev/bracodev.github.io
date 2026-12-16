@@ -1,0 +1,145 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  supportedLocales,
+  getOppositeLocale,
+  resolveLocale,
+  type SupportedLocale,
+} from "../../i18n/locales";
+
+export function getStaticPaths() {
+  return supportedLocales.map((localeCode) => ({
+    params: { lang: localeCode },
+  }));
+}
+
+const activeLocale: SupportedLocale = resolveLocale(Astro.params.lang);
+const oppositeLocale: SupportedLocale = getOppositeLocale(activeLocale);
+const baseUrl = (Astro.site?.toString() ?? "https://braco.dev").replace(
+  /\/$/,
+  "",
+);
+const currentPageUrl = `${baseUrl}/${activeLocale}/terms`;
+const alternatePageUrl = `${baseUrl}/${oppositeLocale}/terms`;
+const lastUpdated = "2026-12-15";
+
+const legalCopy = {
+  es: {
+    title: "Términos y Condiciones | BRACODEV",
+    description:
+      "Términos y condiciones de uso de braco.dev y de su formulario de contacto.",
+    eyebrow: "LEGAL · BRACODEV",
+    heading: "Términos y Condiciones",
+    updatedLabel: "Última actualización",
+    s1Title: "1. Uso del sitio web y formulario de contacto",
+    s1Body:
+      "Al navegar por https://braco.dev o enviar una consulta mediante el formulario de contacto, aceptas proporcionar información veraz, precisa y lícita. Enviar un mensaje no crea por sí solo una relación contractual, garantía de disponibilidad ni vínculo de prestación de servicios hasta que exista un acuerdo o propuesta formal aceptada.",
+    s2Title: "2. Propiedad intelectual",
+    s2Body:
+      "Los diseños, textos, marcas, logotipos (incluidos BRACODEV y BDEV) y contenidos propios del sitio pertenecen a su titular o a sus respectivos autores bajo las licencias indicadas en cada repositorio o publicación.",
+    s3Title: "3. Alcance de respuestas y estimaciones",
+    s3Body:
+      "Las respuestas técnicas, diagnósticos preliminares o estimaciones enviadas a través del formulario de contacto tienen carácter orientativo y se basan en la información compartida en la consulta inicial.",
+    s4Title: "4. Contacto",
+    s4Prefix: "Para consultas generales o comerciales escríbenos a ",
+    s4Middle: " y para temas técnicos o de ingeniería a ",
+  },
+  en: {
+    title: "Terms & Conditions | BRACODEV",
+    description:
+      "Terms and conditions governing the use of braco.dev and its contact form.",
+    eyebrow: "LEGAL · BRACODEV",
+    heading: "Terms & Conditions",
+    updatedLabel: "Last updated",
+    s1Title: "1. Website & Contact Form Usage",
+    s1Body:
+      "By browsing https://braco.dev or submitting an inquiry through the contact form, you agree to provide accurate, truthful, and lawful information. Submitting a message does not by itself establish a binding contract, availability guarantee, or service agreement without a formally accepted proposal or contract.",
+    s2Title: "2. Intellectual Property",
+    s2Body:
+      "Layouts, copy, branding, logos (including BRACODEV and BDEV), and original site materials belong to their respective owner or authors under the licenses specified in each repository or article.",
+    s3Title: "3. Scope of Responses & Estimates",
+    s3Body:
+      "Technical feedback, preliminary architecture notes, or estimates shared via the contact form are informational and rely on the details provided in your initial inquiry.",
+    s4Title: "4. Contact",
+    s4Prefix: "For general or business inquiries reach out to ",
+    s4Middle: " and for engineering or open-source matters to ",
+  },
+} as const;
+
+const activeCopy = legalCopy[activeLocale];
+---
+
+<BaseLayout
+  title={activeCopy.title}
+  lang={activeLocale}
+  description={activeCopy.description}
+  canonicalUrl={currentPageUrl}
+  alternateUrl={alternatePageUrl}
+>
+  <section class="legal-page">
+    <div class="container legal-box">
+      <span class="section-label">{activeCopy.eyebrow}</span>
+      <h1 class="section-title">{activeCopy.heading}</h1>
+      <p class="legal-meta">
+        {activeCopy.updatedLabel}: {lastUpdated} · https://braco.dev/
+        {activeLocale}/terms
+      </p>
+
+      <h2>{activeCopy.s1Title}</h2>
+      <p>{activeCopy.s1Body}</p>
+
+      <h2>{activeCopy.s2Title}</h2>
+      <p>{activeCopy.s2Body}</p>
+
+      <h2>{activeCopy.s3Title}</h2>
+      <p>{activeCopy.s3Body}</p>
+
+      <h2>{activeCopy.s4Title}</h2>
+      <p>
+        {activeCopy.s4Prefix}
+        <a href="mailto:hi@braco.dev">hi@braco.dev</a>
+        {activeCopy.s4Middle}
+        <a href="mailto:dev@braco.dev">dev@braco.dev</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: calc(72px + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .legal-box {
+    max-width: 820px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+  }
+
+  .legal-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+    margin-bottom: var(--space-xl);
+  }
+
+  .legal-box h2 {
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin-top: var(--space-lg);
+    margin-bottom: var(--space-xs);
+  }
+
+  .legal-box p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .legal-box a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+</style>

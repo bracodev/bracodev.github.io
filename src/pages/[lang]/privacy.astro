@@ -1,0 +1,143 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  supportedLocales,
+  getOppositeLocale,
+  resolveLocale,
+  type SupportedLocale,
+} from "../../i18n/locales";
+
+export function getStaticPaths() {
+  return supportedLocales.map((localeCode) => ({
+    params: { lang: localeCode },
+  }));
+}
+
+const activeLocale: SupportedLocale = resolveLocale(Astro.params.lang);
+const oppositeLocale: SupportedLocale = getOppositeLocale(activeLocale);
+const baseUrl = (Astro.site?.toString() ?? "https://braco.dev").replace(
+  /\/$/,
+  "",
+);
+const currentPageUrl = `${baseUrl}/${activeLocale}/privacy`;
+const alternatePageUrl = `${baseUrl}/${oppositeLocale}/privacy`;
+const lastUpdated = "2026-12-15";
+
+const privacyCopy = {
+  es: {
+    title: "Política de Privacidad | BRACODEV",
+    description:
+      "Política de privacidad y tratamiento de datos del formulario de contacto en braco.dev.",
+    eyebrow: "PRIVACIDAD · BRACODEV",
+    heading: "Política de Privacidad",
+    updatedLabel: "Última actualización",
+    s1Title: "1. Datos recolectados en el formulario de contacto",
+    s1Body:
+      "Cuando completas y envías el formulario de contacto en https://braco.dev, recopilamos los datos que introduces voluntariamente (como tu nombre, correo electrónico, tipo de proyecto, mensaje y aceptación de términos y privacidad), junto con metadatos técnicos básicos necesarios para registrar o atender la solicitud.",
+    s2Title: "2. Finalidad del tratamiento",
+    s2Body:
+      "Utilizamos estos datos exclusivamente para responder a tu consulta, evaluar necesidades técnicas o de arquitectura, dar seguimiento a solicitudes de colaboración y mantener un registro de comunicaciones. No vendemos ni cedemos tus datos con fines publicitarios a terceros.",
+    s3Title: "3. Almacenamiento y servicios de soporte",
+    s3Body:
+      "Los envíos del formulario pueden gestionarse y almacenarse mediante servicios de infraestructura en la nube (como Firebase / Google Cloud) y correo electrónico asociado a braco.dev, aplicando medidas razonables de control de acceso y seguridad.",
+    s4Title: "4. Conservación, acceso y eliminación",
+    s4Prefix:
+      "Conservamos los mensajes durante el tiempo necesario para atender la consulta o mantener el historial operativo correspondiente. Para solicitar la actualización o eliminación de tus datos, escríbenos a ",
+  },
+  en: {
+    title: "Privacy Policy | BRACODEV",
+    description:
+      "Privacy policy and data handling details for the contact form on braco.dev.",
+    eyebrow: "PRIVACY · BRACODEV",
+    heading: "Privacy Policy",
+    updatedLabel: "Last updated",
+    s1Title: "1. Data Collected via the Contact Form",
+    s1Body:
+      "When you complete and submit the contact form on https://braco.dev, we collect the information you voluntarily provide (such as your name, email address, project type, message, and acceptance of terms and privacy), along with basic technical metadata needed to process or store your inquiry.",
+    s2Title: "2. Purpose of Processing",
+    s2Body:
+      "We use this information solely to respond to your inquiry, evaluate technical or architectural requirements, follow up on collaboration requests, and maintain communication records. We do not sell or share your personal data with third parties for advertising.",
+    s3Title: "3. Storage & Infrastructure Providers",
+    s3Body:
+      "Contact submissions may be processed and stored using cloud infrastructure services (such as Firebase / Google Cloud) and email associated with braco.dev, under reasonable access control and security practices.",
+    s4Title: "4. Retention, Access & Deletion",
+    s4Prefix:
+      "We retain inquiries for as long as needed to address your request or maintain operational records. To request updates or deletion of your submitted data, contact ",
+  },
+} as const;
+
+const activeCopy = privacyCopy[activeLocale];
+---
+
+<BaseLayout
+  title={activeCopy.title}
+  lang={activeLocale}
+  description={activeCopy.description}
+  canonicalUrl={currentPageUrl}
+  alternateUrl={alternatePageUrl}
+>
+  <section class="legal-page">
+    <div class="container legal-box">
+      <span class="section-label">{activeCopy.eyebrow}</span>
+      <h1 class="section-title">{activeCopy.heading}</h1>
+      <p class="legal-meta">
+        {activeCopy.updatedLabel}: {lastUpdated} · https://braco.dev/
+        {activeLocale}/privacy
+      </p>
+
+      <h2>{activeCopy.s1Title}</h2>
+      <p>{activeCopy.s1Body}</p>
+
+      <h2>{activeCopy.s2Title}</h2>
+      <p>{activeCopy.s2Body}</p>
+
+      <h2>{activeCopy.s3Title}</h2>
+      <p>{activeCopy.s3Body}</p>
+
+      <h2>{activeCopy.s4Title}</h2>
+      <p>
+        {activeCopy.s4Prefix}
+        <a href="mailto:hi@braco.dev">hi@braco.dev</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: calc(72px + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .legal-box {
+    max-width: 820px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+  }
+
+  .legal-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+    margin-bottom: var(--space-xl);
+  }
+
+  .legal-box h2 {
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin-top: var(--space-lg);
+    margin-bottom: var(--space-xs);
+  }
+
+  .legal-box p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .legal-box a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+</style>

@@ -32,9 +32,16 @@ const modalTranslations = {
     validationName: "Please enter your name.",
     validationEmail: "Please enter a valid email address.",
     validationMessage: "Message must contain at least 10 characters.",
+    validationLegalConsent:
+      "You must accept the Terms & Conditions and Privacy Policy.",
     statusSending: "Sending message...",
     statusSuccess: "Message received. I will get back to you soon.",
     statusError: "Failed to send message. Please try again.",
+    prefix: "I accept the ",
+    termsText: "Terms & Conditions",
+    middle: " and ",
+    privacyText: "Privacy Policy",
+    suffix: " to process my inquiry.",
   },
   es: {
     eyebrow: "CONTACTO",
@@ -58,9 +65,16 @@ const modalTranslations = {
     validationName: "Por favor, ingresa tu nombre.",
     validationEmail: "Por favor, ingresa un correo electrónico válido.",
     validationMessage: "El mensaje debe contener al menos 10 caracteres.",
+    validationLegalConsent:
+      "Debes aceptar los Términos y condiciones y la Política de privacidad.",
     statusSending: "Enviando mensaje...",
     statusSuccess: "Mensaje recibido. Me pondré en contacto contigo pronto.",
     statusError: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+    prefix: "Acepto los ",
+    termsText: "Términos y condiciones",
+    middle: " y la ",
+    privacyText: "Política de privacidad",
+    suffix: " para procesar mi consulta.",
   },
 } as const;
 
@@ -70,6 +84,7 @@ const nameInputId = `${modalId}-full-name`;
 const emailInputId = `${modalId}-email`;
 const projectTypeInputId = `${modalId}-project-type`;
 const messageInputId = `${modalId}-message`;
+const consentInputId = `${modalId}-legal-consent-${lang}`;
 ---
 
 <dialog
@@ -115,6 +130,7 @@ const messageInputId = `${modalId}-message`;
       data-validation-name={activeCopy.validationName}
       data-validation-email={activeCopy.validationEmail}
       data-validation-message={activeCopy.validationMessage}
+      data-validation-consent={activeCopy.validationLegalConsent}
       data-status-sending={activeCopy.statusSending}
       data-status-success={activeCopy.statusSuccess}
       data-status-error={activeCopy.statusError}
@@ -177,6 +193,35 @@ const messageInputId = `${modalId}-message`;
           placeholder={activeCopy.messagePlaceholder}
           required
         ></textarea>
+
+        <label for={consentInputId} class="consent-check">
+          <input
+            type="checkbox"
+            id={consentInputId}
+            name="legalConsent"
+            data-validation-consent={activeCopy.validationLegalConsent}
+            required
+          />
+          <span>
+            {activeCopy.prefix}
+            <a
+              href={`/${lang}/terms`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {activeCopy.termsText}
+            </a>
+            {activeCopy.middle}
+            <a
+              href={`/${lang}/privacy`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {activeCopy.privacyText}
+            </a>
+            {activeCopy.suffix}
+          </span>
+        </label>
       </div>
 
       <input
@@ -219,6 +264,75 @@ const messageInputId = `${modalId}-message`;
   import { collection, addDoc, serverTimestamp } from "firebase/firestore";
   import { firestoreDatabase } from "../lib/firebaseClient";
 
+  const modalFadeDurationMs = 220;
+  const closingTimers = new WeakMap<HTMLDialogElement, number>();
+
+  function openDialogWithFade(dialogElement: HTMLDialogElement) {
+    const activeTimer = closingTimers.get(dialogElement);
+    if (activeTimer !== undefined) {
+      window.clearTimeout(activeTimer);
+      closingTimers.delete(dialogElement);
+    }
+
+    dialogElement.classList.remove("is-closing");
+
+    if (!dialogElement.open) {
+      dialogElement.showModal();
+    }
+
+    dialogElement.classList.add("is-opening");
+    document.body.style.overflow = "hidden";
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        dialogElement.classList.remove("is-opening");
+      });
+    });
+  }
+
+  function closeDialogWithFade(dialogElement: HTMLDialogElement) {
+    if (!dialogElement.open) {
+      dialogElement.classList.remove("is-closing", "is-opening");
+      document.body.style.overflow = "";
+      return;
+    }
+
+    if (dialogElement.classList.contains("is-closing")) {
+      return;
+    }
+
+    dialogElement.classList.remove("is-opening");
+    dialogElement.classList.add("is-closing");
+
+    const finishClosing = () => {
+      closingTimers.delete(dialogElement);
+      dialogElement.classList.remove("is-closing");
+      if (dialogElement.open) {
+        dialogElement.close();
+      }
+      document.body.style.overflow = "";
+    };
+
+    const onTransitionDone = (transitionEvent: TransitionEvent) => {
+      if (transitionEvent.target !== dialogElement) return;
+      dialogElement.removeEventListener("transitionend", onTransitionDone);
+      const timerId = closingTimers.get(dialogElement);
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+      finishClosing();
+    };
+
+    dialogElement.addEventListener("transitionend", onTransitionDone);
+
+    const fallbackTimerId = window.setTimeout(() => {
+      dialogElement.removeEventListener("transitionend", onTransitionDone);
+      finishClosing();
+    }, modalFadeDurationMs + 50);
+
+    closingTimers.set(dialogElement, fallbackTimerId);
+  }
+
   function toggleModalDialog(
     dialogElement: HTMLDialogElement | null,
     shouldOpen: boolean,
@@ -226,11 +340,9 @@ const messageInputId = `${modalId}-message`;
     if (!dialogElement) return;
 
     if (shouldOpen) {
-      dialogElement.showModal();
-      document.body.style.overflow = "hidden";
+      openDialogWithFade(dialogElement);
     } else {
-      dialogElement.close();
-      document.body.style.overflow = "";
+      closeDialogWithFade(dialogElement);
     }
   }
 
@@ -272,6 +384,18 @@ const messageInputId = `${modalId}-message`;
 
     return null;
   }
+
+  document.addEventListener("cancel", (cancelEvent) => {
+    const canceledTarget = cancelEvent.target as HTMLElement | null;
+    if (
+      canceledTarget &&
+      canceledTarget.tagName === "DIALOG" &&
+      canceledTarget.classList.contains("bdev-contact-dialog")
+    ) {
+      cancelEvent.preventDefault();
+      closeDialogWithFade(canceledTarget as HTMLDialogElement);
+    }
+  });
 
   document.addEventListener("click", (clickEvent) => {
     const clickedTarget = clickEvent.target as HTMLElement | null;
@@ -334,6 +458,20 @@ const messageInputId = `${modalId}-message`;
       return;
     }
 
+    const consentCheckbox = submittedForm.querySelector(
+      'input[name="legalConsent"]',
+    ) as HTMLInputElement | null;
+    if (!consentCheckbox || !consentCheckbox.checked) {
+      updateStatusFeedback(
+        feedbackElement,
+        consentCheckbox?.dataset.validationConsent ||
+          localizedMessages.validationConsent ||
+          "Please accept the terms and privacy policy.",
+        "error",
+      );
+      return;
+    }
+
     const fullName = String(formData.get("full_name") || "").trim();
     const email = String(formData.get("email") || "").trim();
     const projectType = String(formData.get("project_type") || "").trim();
@@ -366,12 +504,15 @@ const messageInputId = `${modalId}-message`;
         email: email,
         project_type: projectType,
         message: message,
+        accepted_legal: true,
+        legal_accepted_at: serverTimestamp(),
         language: document.documentElement.lang || "en",
         origin: window.location.href,
         status: "unread",
         created_at: serverTimestamp(),
       });
 
+      window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
         event: "generate_lead",
         project_type: projectType,

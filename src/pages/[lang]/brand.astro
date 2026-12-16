@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BrandManual from "../../components/brand/BrandManual.astro";
+import type { SupportedLocale } from "../../i18n/locales";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "en" } }, { params: { lang: "es" } }];
+}
+
+const { lang } = Astro.params as { lang: SupportedLocale };
+
+const pageMeta = {
+  en: {
+    title: "Brand Manual · BRACODEV",
+    description:
+      "Official visual identity guide, color palette, typography, and brand assets for BRACODEV.",
+  },
+  es: {
+    title: "Manual de Marca · BRACODEV",
+    description:
+      "Guía oficial de identidad visual, paleta de colores, tipografía y recursos de marca de BRACODEV.",
+  },
+} as const;
+
+const currentMeta = pageMeta[lang] ?? pageMeta.en;
+---
+
+<BaseLayout
+  lang={lang}
+  title={currentMeta.title}
+  description={currentMeta.description}
+  ogImage="/og-image.webp"
+>
+  <BrandManual lang={lang} />
+</BaseLayout>

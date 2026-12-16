@@ -1,0 +1,338 @@
+---
+type SupportedLanguage = "en" | "es";
+
+interface Props {
+  lang?: SupportedLanguage;
+}
+
+interface ColorSwatch {
+  name: Record<SupportedLanguage, string>;
+  variableName: string;
+  value: string;
+  previewStyle: string;
+}
+
+const { lang = "en" } = Astro.props;
+const currentLang: SupportedLanguage = lang === "es" ? "es" : "en";
+
+const brandColors: ColorSwatch[] = [
+  {
+    name: {
+      en: "Void Dark",
+      es: "Void Dark",
+    },
+    variableName: "--bg-primary / --color-bg",
+    value: "#09090b",
+    previewStyle: "background-color: #09090b;",
+  },
+  {
+    name: {
+      en: "Surface Zinc",
+      es: "Surface Zinc",
+    },
+    variableName: "--bg-card / --color-surface",
+    value: "#18181b",
+    previewStyle: "background-color: #18181b;",
+  },
+  {
+    name: {
+      en: "Cyan Pulse",
+      es: "Cyan Pulse",
+    },
+    variableName: "--accent / --color-primary",
+    value: "#22d3ee",
+    previewStyle: "background-color: #22d3ee;",
+  },
+  {
+    name: {
+      en: "Gradient Accent",
+      es: "Gradient Accent",
+    },
+    variableName: "--gradient-1",
+    value: "linear-gradient(135deg, #22d3ee 0%, #a855f7 100%)",
+    previewStyle:
+      "background: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%);",
+  },
+  {
+    name: {
+      en: "Border Zinc",
+      es: "Border Zinc",
+    },
+    variableName: "--border / --color-border",
+    value: "#27272a",
+    previewStyle: "background-color: #27272a;",
+  },
+  {
+    name: {
+      en: "Border Subtle",
+      es: "Border Subtle",
+    },
+    variableName: "--border-subtle",
+    value: "#1f1f23",
+    previewStyle: "background-color: #1f1f23;",
+  },
+  {
+    name: {
+      en: "Crisp White",
+      es: "Crisp White",
+    },
+    variableName: "--text-primary / --color-text",
+    value: "#fafafa",
+    previewStyle: "background-color: #fafafa;",
+  },
+  {
+    name: {
+      en: "Muted Silver & Slate",
+      es: "Muted Silver & Slate",
+    },
+    variableName: "--text-secondary / --text-muted",
+    value: "#a1a1aa / #71717a",
+    previewStyle:
+      "background: linear-gradient(90deg, #a1a1aa 50%, #71717a 50%);",
+  },
+];
+
+const manualCopy = {
+  en: {
+    label: "BRAND MANUAL · BRACODEV",
+    title: "BRACODEV Visual Identity",
+    leadPrefix:
+      "Official guide to colors, typography, logos, and design standards aligned with ",
+    leadSuffix: ".",
+    siteUrl: "https://braco.dev/en",
+    siteHref: "/en",
+    paletteHeading: "Color Palette",
+    guidelinesHeading: "Typography, Logo & Guidelines",
+    cards: {
+      typography: {
+        title: "Typography",
+        primaryLabel: "Primary:",
+        primaryValue: "Inter (-apple-system, BlinkMacSystemFont, sans-serif)",
+        codeLabel: "Code & labels:",
+        codeValue: "JetBrains Mono ('Fira Code', monospace)",
+      },
+      assets: {
+        title: "Logo & Assets",
+        navbarLabel: "Navbar / Footer:",
+        navbarValue: "/logo.webp",
+        brandLabel: "Brand / Avatar:",
+        brandValue: "/logo-square.webp (512x512)",
+        heroLabel: "Hero / Open Graph:",
+        heroValue: "/hero.webp and /og-image.webp",
+      },
+      ui: {
+        title: "UI Usage",
+        surfacesRule:
+          "Keep #09090b and #18181b surfaces with #fafafa and #a1a1aa text.",
+        accentRule:
+          "Use #22d3ee for primary actions, active links, and accessible focus states.",
+      },
+    },
+  },
+  es: {
+    label: "MANUAL DE MARCA · BRACODEV",
+    title: "Identidad Visual de BRACODEV",
+    leadPrefix:
+      "Guía oficial de colores, tipografía, logotipos y criterios de diseño alineados con ",
+    leadSuffix: ".",
+    siteUrl: "https://braco.dev/es",
+    siteHref: "/es",
+    paletteHeading: "Paleta de Colores",
+    guidelinesHeading: "Tipografía, Logo y Directrices",
+    cards: {
+      typography: {
+        title: "Tipografías",
+        primaryLabel: "Principal:",
+        primaryValue: "Inter (-apple-system, BlinkMacSystemFont, sans-serif)",
+        codeLabel: "Código y etiquetas:",
+        codeValue: "JetBrains Mono ('Fira Code', monospace)",
+      },
+      assets: {
+        title: "Logo y Recursos",
+        navbarLabel: "Navbar / Footer:",
+        navbarValue: "/logo.webp",
+        brandLabel: "Marca / Avatar:",
+        brandValue: "/logo-square.webp (512x512)",
+        heroLabel: "Hero / Open Graph:",
+        heroValue: "/hero.webp y /og-image.webp",
+      },
+      ui: {
+        title: "Uso en Interfaz",
+        surfacesRule:
+          "Preservar fondos #09090b y #18181b con texto #fafafa y #a1a1aa.",
+        accentRule:
+          "Emplear #22d3ee para acciones primarias, enlaces activos y foco accesible.",
+      },
+    },
+  },
+} as const;
+
+const copy = manualCopy[currentLang];
+---
+
+<section class="brand-manual" aria-labelledby="brand-manual-title">
+  <div class="container">
+    <div class="brand-manual-hero">
+      <span class="section-label">{copy.label}</span>
+      <h1 id="brand-manual-title" class="section-title">
+        {copy.title}
+      </h1>
+      <p class="brand-manual-lead">
+        {copy.leadPrefix}
+        <a href={copy.siteHref}>{copy.siteUrl}</a>
+        {copy.leadSuffix}
+      </p>
+    </div>
+
+    <h2 class="brand-manual-subheading">{copy.paletteHeading}</h2>
+    <div class="brand-swatches">
+      {brandColors.map((swatch) => (
+        <article class="brand-swatch">
+          <div class="brand-swatch-color" style={swatch.previewStyle}></div>
+          <div class="brand-swatch-meta">
+            <strong class="brand-swatch-name">
+              {swatch.name[currentLang]}
+            </strong>
+            <code class="brand-swatch-var">{swatch.variableName}</code>
+            <span class="brand-swatch-val">{swatch.value}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <h2 class="brand-manual-subheading">{copy.guidelinesHeading}</h2>
+    <div class="brand-guidelines-grid">
+      <article class="brand-guideline-card">
+        <h3>{copy.cards.typography.title}</h3>
+        <p>
+          <strong>{copy.cards.typography.primaryLabel}</strong>{" "}
+          {copy.cards.typography.primaryValue}
+        </p>
+        <p>
+          <strong>{copy.cards.typography.codeLabel}</strong>{" "}
+          {copy.cards.typography.codeValue}
+        </p>
+      </article>
+
+      <article class="brand-guideline-card">
+        <h3>{copy.cards.assets.title}</h3>
+        <p>
+          <strong>{copy.cards.assets.navbarLabel}</strong>{" "}
+          {copy.cards.assets.navbarValue}
+        </p>
+        <p>
+          <strong>{copy.cards.assets.brandLabel}</strong>{" "}
+          {copy.cards.assets.brandValue}
+        </p>
+        <p>
+          <strong>{copy.cards.assets.heroLabel}</strong>{" "}
+          {copy.cards.assets.heroValue}
+        </p>
+      </article>
+
+      <article class="brand-guideline-card">
+        <h3>{copy.cards.ui.title}</h3>
+        <p>{copy.cards.ui.surfacesRule}</p>
+        <p>{copy.cards.ui.accentRule}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .brand-manual {
+    padding-block: calc(72px + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .brand-manual-hero {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .brand-manual-lead {
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+  }
+
+  .brand-manual-lead a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .brand-manual-subheading {
+    font-size: 1.35rem;
+    margin-bottom: var(--space-md);
+    color: var(--text-primary);
+  }
+
+  .brand-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .brand-swatch {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .brand-swatch-color {
+    height: 72px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-swatch-meta {
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .brand-swatch-name {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .brand-swatch-var {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .brand-swatch-val {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .brand-guidelines-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-md);
+  }
+
+  .brand-guideline-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+  }
+
+  .brand-guideline-card h3 {
+    color: var(--accent);
+    margin-bottom: var(--space-sm);
+    font-size: 1.05rem;
+  }
+
+  .brand-guideline-card p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-bottom: 0.4rem;
+  }
+</style>

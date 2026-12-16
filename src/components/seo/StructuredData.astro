@@ -1,121 +1,82 @@
 ---
+import { createBrandIdentity } from "../../data/brand";
+
 interface Props {
   baseUrl: string;
   defaultDescription: string;
 }
 
 const { baseUrl, defaultDescription } = Astro.props;
-
 const normalizedBaseUrl = baseUrl.replace(/\/$/, "");
+const brand = createBrandIdentity(normalizedBaseUrl);
+const personId = `${normalizedBaseUrl}/#person`;
+const websiteId = `${normalizedBaseUrl}/#website`;
 
 const structuredDataGraph = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": `${normalizedBaseUrl}/#website`,
+      "@id": websiteId,
       url: `${normalizedBaseUrl}/`,
-      name: "BRACODEV",
-      alternateName: ["BDEV", "bracodev"],
+      name: brand.name,
+      alternateName: brand.alternateNames,
       description: defaultDescription,
-      publisher: { "@id": `${normalizedBaseUrl}/#brand` },
+      inLanguage: ["es", "en"],
+      publisher: { "@id": brand.nodeId },
     },
     {
       "@type": ["Organization", "ProfessionalService"],
-      "@id": `${normalizedBaseUrl}/#brand`,
-      name: "BRACODEV",
-      alternateName: ["BDEV", "bracodev"],
+      "@id": brand.nodeId,
+      name: brand.name,
+      alternateName: brand.alternateNames,
       url: `${normalizedBaseUrl}/`,
-      logo: `${normalizedBaseUrl}/logo.webp`,
-      email: "mailto:hi@braco.dev",
-      founder: { "@id": `${normalizedBaseUrl}/#person` },
-      sameAs: [
-        "https://github.com/bracodev",
-        "https://github.com/bracodev-ia",
-        "https://linkedin.com/in/bracodev",
-      ],
-      knowsAbout: [
-        "Software Architecture",
-        "Database Architecture",
-        "Full-Stack Web Development",
-        "DevOps & Cloud Engineering",
-        "Systems Analysis & Design",
-        "Systems Auditing",
-        "AI Agents & Workflow Automation",
-        "PHP",
-        "Laravel",
-        "Node.js",
-        "Vue.js",
-        "Quasar Framework",
-        "Angular",
-        "Astro",
-        "MySQL",
-        "PostgreSQL",
-        "MongoDB",
-        "Redis",
-        "AWS",
-        "Docker",
-        "Linux",
-        "OpenCode",
-      ],
+      logo: {
+        "@type": "ImageObject",
+        url: brand.logoPath,
+        width: brand.logoDimensions.width,
+        height: brand.logoDimensions.height,
+      },
+      image: brand.heroImagePath,
+      email: brand.contactEmail,
+      priceRange: brand.priceRange,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: brand.location.city,
+        addressRegion: brand.location.region,
+        addressCountry: brand.location.country,
+      },
+      areaServed: "Worldwide",
+      founder: { "@id": personId },
+      sameAs: brand.socialProfiles,
+      knowsAbout: brand.skills,
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Engineering & Architecture Services",
-        itemListElement: [
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "Software & Database Architecture",
-              description:
-                "Scalable SOLID/DDD system design, high-volume relational and NoSQL database modeling, query optimization, and legacy refactoring.",
-            },
+        itemListElement: brand.services.map((serviceItem) => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: serviceItem.name,
+            description: serviceItem.description,
+            url: `${normalizedBaseUrl}${serviceItem.path}`,
+            provider: { "@id": brand.nodeId },
           },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "Full-Stack Application Development",
-              description:
-                "End-to-end web platforms, REST APIs, and reactive interfaces built with Laravel, Node.js, Vue 3, Angular, and Astro.",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "DevOps, Cloud Infrastructure & Systems Auditing",
-              description:
-                "AWS architecture, Docker orchestration, CI/CD pipelines, Linux server hardening, observability, and technical security/performance audits.",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "AI Integration & Developer Tooling",
-              description:
-                "Custom AI agent workflows, MCP integrations, OpenCode plugins/skills, and automated engineering pipelines.",
-            },
-          },
-        ],
+        })),
       },
     },
     {
       "@type": "Person",
-      "@id": `${normalizedBaseUrl}/#person`,
+      "@id": personId,
       name: "Brayan Rincón",
-      alternateName: ["BRACODEV", "BDEV", "bracodev"],
+      alternateName: brand.alternateNames,
       jobTitle:
         "Systems Engineer, Software & Database Architect, Full-Stack Developer & DevOps Lead",
-      email: "mailto:hi@braco.dev",
-      worksFor: { "@id": `${normalizedBaseUrl}/#brand` },
+      email: brand.contactEmail,
+      knowsLanguage: ["es", "en"],
+      worksFor: { "@id": brand.nodeId },
       url: `${normalizedBaseUrl}/`,
-      sameAs: [
-        "https://github.com/bracodev",
-        "https://github.com/bracodev-ia",
-        "https://linkedin.com/in/bracodev",
-      ],
+      sameAs: brand.socialProfiles,
     },
   ],
 };

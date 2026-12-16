@@ -2,6 +2,9 @@
 interface FooterDictionary {
   tagline: string;
   copyright: string;
+  brandLabel: string;
+  termsLabel: string;
+  privacyLabel: string;
 }
 
 interface Props {
@@ -10,15 +13,55 @@ interface Props {
 }
 
 const { langPath, footerCopy } = Astro.props;
+const normalizedLangPath = langPath.replace(/\/$/, "") || "/es";
 ---
 
 <footer class="footer">
   <div class="footer-content">
-    <a href={langPath} class="footer-logo">
+    <a href={normalizedLangPath} class="footer-logo">
       <img src="/logo.webp" alt="BRACODEV" width="80" />
     </a>
     <p class="footer-tagline">{footerCopy.tagline}</p>
+
+    <nav class="footer-legal" aria-label="Footer legal and brand links">
+      <a href={`${normalizedLangPath}/brand`}>{footerCopy.brandLabel}</a>
+      <span class="footer-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href={`${normalizedLangPath}/terms`}>{footerCopy.termsLabel}</a>
+      <span class="footer-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href={`${normalizedLangPath}/privacy`}>{footerCopy.privacyLabel}</a>
+    </nav>
+
     <div class="footer-divider"></div>
     <p class="footer-copyright">{footerCopy.copyright}</p>
   </div>
 </footer>
+
+<style>
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .footer-legal a {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    transition: color var(--transition-fast);
+  }
+
+  .footer-legal a:hover {
+    color: var(--accent);
+  }
+
+  .footer-sep {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+</style>
