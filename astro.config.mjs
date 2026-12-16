@@ -1,5 +1,5 @@
-import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
+import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 
 const siteUrl = "https://braco.dev";
 const defaultLocale = "es";
@@ -24,12 +24,12 @@ export default defineConfig({
   },
 
   prefetch: {
-    prefetchAll: true,
-    defaultStrategy: "viewport",
+    prefetchAll: false,
+    defaultStrategy: "hover",
   },
 
   build: {
-    format: "file",
+    format: "directory",
   },
 
   integrations: [
@@ -41,7 +41,7 @@ export default defineConfig({
           en: "en-US",
         },
       },
-      filter: (page) => !page.includes("/admin")
+      filter: (page) => !page.includes("/admin"),
     }),
   ],
 });

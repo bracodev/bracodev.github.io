@@ -1,30 +1,36 @@
+---
+import StructuredData from "../components/seo/StructuredData.astro";
+
+const siteUrl = "https://braco.dev";
+const defaultDescription =
+  "BRACODEV (BDEV) | 16+ years of experience in software & database architecture, full-stack development, DevOps, AWS cloud infrastructure, AI & systems auditing.";
+---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BRACODEV (BDEV) | Software Architecture, Full-Stack, DevOps &amp; AI</title>
-    <meta
-      name="description"
-      content="BRACODEV (BDEV) | 16+ years of experience in software &amp; database architecture, full-stack development, DevOps, AWS cloud infrastructure, AI &amp; systems auditing."
-    />
+    <meta name="description" content={defaultDescription} />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://bracodev.github.io/en" />
-    <link rel="alternate" hreflang="es" href="https://bracodev.github.io/es" />
-    <link rel="alternate" hreflang="en" href="https://bracodev.github.io/en" />
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href="https://bracodev.github.io/en"
-    />
+    <link rel="canonical" href={`${siteUrl}/es`} />
+    <link rel="alternate" hreflang="es" href={`${siteUrl}/es`} />
+    <link rel="alternate" hreflang="en" href={`${siteUrl}/en`} />
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}/en`} />
     <noscript>
-      <meta http-equiv="refresh" content="0;url=/en" />
+      <meta http-equiv="refresh" content="0;url=/es" />
     </noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
+    />
+    <StructuredData
+      baseUrl={siteUrl}
+      defaultDescription={defaultDescription}
+      activeLocale="es"
     />
     <style>
       :root {
@@ -123,7 +129,7 @@
         width: 0%;
         background: linear-gradient(90deg, var(--accent), var(--accent-purple));
         border-radius: 1px;
-        animation: progress 1.5s ease-out forwards;
+        animation: progress 0.45s ease-out forwards;
       }
 
       .orb {
@@ -222,11 +228,13 @@
       </div>
     </div>
 
-    <script>
+    <script is:inline>
       const browserLanguage = navigator.language || "en";
-      const resolvedLocale = browserLanguage.startsWith("es") ? "es" : "en";
-      const destinationPath = `/${resolvedLocale}`;
-      const minimumLoaderDurationMs = 1500;
+      const resolvedLocale = browserLanguage.toLowerCase().startsWith("es")
+        ? "es"
+        : "en";
+      const destinationPath = "/" + resolvedLocale;
+      const minimumLoaderDurationMs = 450;
       const navigationStartTime = Date.now();
 
       function redirectToLocalizedHome() {
