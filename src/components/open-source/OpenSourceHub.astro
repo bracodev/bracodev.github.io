@@ -98,6 +98,7 @@ const activeCopy = hubCopy[currentLocale] ?? hubCopy.en;
               type="button"
               class="oss-copy-btn"
               data-copy-command={repository.installCommand}
+              data-repository-slug={repository.slug}
               data-label-default={activeCopy.copyCommandLabel}
               data-label-copied={activeCopy.copiedCommandLabel}
             >
@@ -310,6 +311,9 @@ const activeCopy = hubCopy[currentLocale] ?? hubCopy.en;
         if (!commandToCopy || !navigator.clipboard) {
           return;
         }
+
+        const repositorySlug =
+          buttonElement.getAttribute("data-repository-slug") || "unknown";
 
         window.dataLayer.push({
           event: "copy_install_command",
