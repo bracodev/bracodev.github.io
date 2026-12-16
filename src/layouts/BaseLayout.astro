@@ -8,6 +8,7 @@ import HeaderNav from "../components/layout/HeaderNav.astro";
 import SiteFooter from "../components/layout/SiteFooter.astro";
 import { resolveLocale, type SupportedLocale } from "../i18n/locales";
 import { buildLocalizedSeoRoutes, getDictionary } from "../i18n/routing";
+import GoogleTagManagerNoScript from "../components/seo/GoogleTagManagerNoScript.astro";
 
 interface Props {
   title: string;
@@ -72,10 +73,13 @@ const finalOgImage = ogImage.startsWith("http")
     <StructuredData
       baseUrl={baseUrl}
       defaultDescription={dictionary.seo.defaultDescription}
+      activeLocale={activeLocale}
     />
+
     <GoogleTagManager />
   </head>
   <body>
+    <GoogleTagManagerNoScript />
     <HeaderNav
       langPath={langPath}
       switchLanguageUrl={seoRoutes.otherLocalePath}

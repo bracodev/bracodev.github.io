@@ -1,0 +1,24 @@
+---
+interface Props {
+  trackingId?: string;
+  gatewayPath?: string;
+}
+
+const { trackingId = import.meta.env.PUBLIC_GTM_ID, gatewayPath = "/metrics" } = Astro.props;
+
+const trimmedTrackingId = trackingId?.trim();
+const hasValidTrackingId = Boolean(trimmedTrackingId);
+const cleanGatewayPath = gatewayPath.replace(/\/$/, "");
+const noScriptUrl = `${cleanGatewayPath}/ns.html?id=${trimmedTrackingId}`;
+---
+
+{hasValidTrackingId && (
+  <noscript>
+    <iframe
+      src={noScriptUrl}
+      height="0"
+      width="0"
+      style="display:none;visibility:hidden"
+    ></iframe>
+  </noscript>
+)}

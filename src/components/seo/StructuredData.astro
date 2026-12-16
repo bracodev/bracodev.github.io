@@ -1,14 +1,24 @@
 ---
-import { createBrandIdentity } from "../../data/brand";
+import {
+  createBrandIdentity,
+  type SupportedBrandLocale,
+} from "../../data/brand";
 
 interface Props {
   baseUrl: string;
   defaultDescription: string;
+  activeLocale?: SupportedBrandLocale;
 }
 
-const { baseUrl, defaultDescription } = Astro.props;
+const {
+  baseUrl,
+  defaultDescription,
+  activeLocale = Astro.currentLocale === "en" ? "en" : "es",
+} = Astro.props;
+
 const normalizedBaseUrl = baseUrl.replace(/\/$/, "");
-const brand = createBrandIdentity(normalizedBaseUrl);
+const brand = createBrandIdentity(normalizedBaseUrl, activeLocale);
+const isEn = activeLocale === "en";
 const personId = `${normalizedBaseUrl}/#person`;
 const websiteId = `${normalizedBaseUrl}/#website`;
 
@@ -37,8 +47,10 @@ const structuredDataGraph = {
         width: brand.logoDimensions.width,
         height: brand.logoDimensions.height,
       },
-      image: brand.heroImagePath,
-      email: brand.contactEmail,
+      image: [brand.heroImagePath, brand.ogImagePath],
+      description: defaultDescription,
+      foundingDate: brand.foundingDate,
+      email: `mailto:${brand.contactEmail}`,
       priceRange: brand.priceRange,
       address: {
         "@type": "PostalAddress",
@@ -46,13 +58,20 @@ const structuredDataGraph = {
         addressRegion: brand.location.region,
         addressCountry: brand.location.country,
       },
-      areaServed: "Worldwide",
+      areaServed: [
+        { "@type": "City", name: brand.location.city },
+        { "@type": "AdministrativeArea", name: brand.location.region },
+        { "@type": "Country", name: "Venezuela" },
+        { "@type": "Place", name: "Worldwide" },
+      ],
       founder: { "@id": personId },
       sameAs: brand.socialProfiles,
       knowsAbout: brand.skills,
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "Engineering & Architecture Services",
+        name: isEn
+          ? "Engineering & Architecture Services"
+          : "Servicios de Ingeniería de Software y Arquitectura",
         itemListElement: brand.services.map((serviceItem) => ({
           "@type": "Offer",
           itemOffered: {
@@ -70,9 +89,10 @@ const structuredDataGraph = {
       "@id": personId,
       name: "Brayan Rincón",
       alternateName: brand.alternateNames,
-      jobTitle:
-        "Systems Engineer, Software & Database Architect, Full-Stack Developer & DevOps Lead",
-      email: brand.contactEmail,
+      jobTitle: isEn
+        ? "Systems Engineer, Software & Database Architect, Full-Stack Developer & DevOps Lead"
+        : "Ingeniero de Sistemas, Arquitecto de Software y Bases de Datos, Desarrollador Full-Stack y DevOps Lead",
+      email: `mailto:${brand.contactEmail}`,
       knowsLanguage: ["es", "en"],
       worksFor: { "@id": brand.nodeId },
       url: `${normalizedBaseUrl}/`,
