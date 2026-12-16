@@ -372,6 +372,12 @@ const messageInputId = `${modalId}-message`;
         created_at: serverTimestamp(),
       });
 
+      window.dataLayer.push({
+        event: "generate_lead",
+        project_type: projectType,
+        language: document.documentElement.lang,
+      });
+
       submittedForm.reset();
       updateStatusFeedback(
         feedbackElement,
