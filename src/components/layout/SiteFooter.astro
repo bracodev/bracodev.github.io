@@ -1,0 +1,24 @@
+---
+interface FooterDictionary {
+  tagline: string;
+  copyright: string;
+}
+
+interface Props {
+  langPath: string;
+  footerCopy: FooterDictionary;
+}
+
+const { langPath, footerCopy } = Astro.props;
+---
+
+<footer class="footer">
+  <div class="footer-content">
+    <a href={langPath} class="footer-logo">
+      <img src="/logo.webp" alt="BRACODEV" width="80" />
+    </a>
+    <p class="footer-tagline">{footerCopy.tagline}</p>
+    <div class="footer-divider"></div>
+    <p class="footer-copyright">{footerCopy.copyright}</p>
+  </div>
+</footer>

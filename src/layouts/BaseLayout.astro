@@ -1,15 +1,13 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import ContactModal from "../components/ContactModal.astro";
-import {
-  getOppositeLocale,
-  resolveLocale,
-  type SupportedLocale,
-} from "../i18n/locales";
+import SeoMeta from "../components/seo/SeoMeta.astro";
+import StructuredData from "../components/seo/StructuredData.astro";
+import GoogleTagManager from "../components/seo/GoogleTagManager.astro";
+import HeaderNav from "../components/layout/HeaderNav.astro";
+import SiteFooter from "../components/layout/SiteFooter.astro";
+import { resolveLocale, type SupportedLocale } from "../i18n/locales";
 import { buildLocalizedSeoRoutes, getDictionary } from "../i18n/routing";
-import SeoSchema from "../components/SeoSchema.astro";
-import GoogleTagManager from "../components/GoogleTagManager.astro";
 
 interface Props {
   title: string;
@@ -37,9 +35,11 @@ const activeLocale = resolveLocale(lang);
 const dictionary = getDictionary(activeLocale);
 const resolvedDescription = description ?? dictionary.seo.defaultDescription;
 
-const baseUrl = "https://bracodev.github.io";
+const baseUrl = (Astro.site?.toString() ?? "https://braco.dev").replace(
+  /\/$/,
+  "",
+);
 const langPath = `/${activeLocale}`;
-const otherLang = getOppositeLocale(activeLocale);
 
 const seoRoutes = buildLocalizedSeoRoutes(
   baseUrl,
@@ -52,173 +52,43 @@ const seoRoutes = buildLocalizedSeoRoutes(
 const finalOgImage = ogImage.startsWith("http")
   ? ogImage
   : `${baseUrl}${ogImage}`;
-
 ---
 
 <!doctype html>
 <html lang={activeLocale}>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={resolvedDescription} />
-    <meta name="author" content="BRACODEV (BDEV)" />
-    <meta
-      name="robots"
-      content="index, follow, max-image-preview:large, max-snippet:-1"
+    <SeoMeta
+      title={title}
+      description={resolvedDescription}
+      canonicalUrl={seoRoutes.canonicalUrl}
+      alternateUrls={seoRoutes.alternateUrls}
+      xDefaultUrl={seoRoutes.xDefaultUrl}
+      ogImage={finalOgImage}
+      ogType={ogType}
+      ogLocale={dictionary.seo.ogLocale}
+      ogAlternateLocale={dictionary.seo.ogAlternateLocale}
+      extraCss={extraCss}
     />
-    <link
-      rel="icon"
-      type="image/png"
-      href="/favicon-96x96.png?v=20261205"
-      sizes="96x96"
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205" />
-    <link rel="shortcut icon" href="/favicon.ico?v=20261205" />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/apple-touch-icon.png?v=20261205"
-    />
-    <meta name="apple-mobile-web-app-title" content="BDEV" />
-    <link rel="manifest" href="/site.webmanifest?v=20261205" />
-    <link rel="canonical" href={seoRoutes.canonicalUrl} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={resolvedDescription} />
-    <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="BRACODEV" />
-    <meta property="og:locale" content={dictionary.seo.ogLocale} />
-    <meta
-      property="og:locale:alternate"
-      content={dictionary.seo.ogAlternateLocale}
-    />
-    <meta property="og:url" content={seoRoutes.canonicalUrl} />
-    <meta property="og:image" content={finalOgImage} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={resolvedDescription} />
-    <meta name="twitter:image" content={finalOgImage} />
-
-    <link rel="alternate" hreflang="es" href={seoRoutes.alternateUrls.es} />
-    <link rel="alternate" hreflang="en" href={seoRoutes.alternateUrls.en} />
-    <link rel="alternate" hreflang="x-default" href={seoRoutes.xDefaultUrl} />
-
-    <ClientRouter />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-
-    {extraCss && <link rel="stylesheet" href={extraCss} />}
-
-    <SeoSchema
+    <StructuredData
       baseUrl={baseUrl}
       defaultDescription={dictionary.seo.defaultDescription}
     />
     <GoogleTagManager />
   </head>
   <body>
-    <header class="navbar" id="navbar">
-      <div class="container navbar-inner">
-        <a href={langPath} class="logo">
-          <img src="/logo.webp" alt="BRACODEV" width="140" />
-        </a>
-
-        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-          <a href={`${langPath}#about`}>{dictionary.nav.about}</a>
-          <a href={`${langPath}#skills`}>{dictionary.nav.stack}</a>
-          <a href={`${langPath}#ai`}>{dictionary.nav.ai}</a>
-          <a href={`${langPath}#what-i-build`}>{dictionary.nav.services}</a>
-          <a href={`${langPath}/portfolio`}>{dictionary.nav.portfolio}</a>
-          <a href={`${langPath}/blog`}>{dictionary.nav.blog}</a>
-        </nav>
-
-        <div
-          class="mobile-menu-actions"
-          style="display: flex; align-items: center; gap: 1rem;"
-        >
-          <a href={seoRoutes.otherLocalePath} class="lang-btn">
-            {dictionary.nav.switchLanguageLabel}
-          </a>
-          <a
-            href="mailto:hello@bracodev.com"
-            class="btn btn-primary nav-cta-btn"
-            data-open-contact-modal
-          >
-            {dictionary.nav.contactCta}
-          </a>
-          <button
-            class="mobile-menu-btn"
-            id="mobileMenuBtn"
-            aria-label="Toggle menu"
-            aria-expanded="false"
-            aria-controls="navLinks"
-          >
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-        </div>
-      </div>
-    </header>
+    <HeaderNav
+      langPath={langPath}
+      switchLanguageUrl={seoRoutes.otherLocalePath}
+      navigationCopy={dictionary.nav}
+    />
 
     <main>
       <slot />
     </main>
 
-    <footer class="footer">
-      <div class="footer-content">
-        <a href={langPath} class="footer-logo">
-          <img src="/logo.webp" alt="BRACODEV" width="80" />
-        </a>
-        <p class="footer-tagline">{dictionary.footer.tagline}</p>
-        <div class="footer-divider"></div>
-        <p class="footer-copyright">{dictionary.footer.copyright}</p>
-      </div>
-    </footer>
+    <SiteFooter langPath={langPath} footerCopy={dictionary.footer} />
 
     <script is:inline src="/main.js"></script>
-    <script is:inline>
-      function setupMobileMenu() {
-        const menuBtn = document.getElementById("mobileMenuBtn");
-        const navLinks = document.getElementById("navLinks");
-
-        if (menuBtn && navLinks) {
-          menuBtn.addEventListener("click", function () {
-            const isOpen = navLinks.classList.toggle("mobile-open");
-            menuBtn.classList.toggle("active");
-            menuBtn.setAttribute("aria-expanded", String(isOpen));
-
-            const links = navLinks.querySelectorAll("a");
-            if (isOpen) {
-              links.forEach(function (link, index) {
-                link.style.animation = "none";
-                link.offsetHeight;
-                link.style.animation =
-                  "linkIn 0.3s ease-out " + index * 0.05 + "s both";
-              });
-            }
-          });
-
-          navLinks.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", function () {
-              navLinks.classList.remove("mobile-open");
-              menuBtn.classList.remove("active");
-              menuBtn.setAttribute("aria-expanded", "false");
-            });
-          });
-        }
-      }
-
-      // Run on initial load and after each navigation
-      document.addEventListener("astro:page-load", setupMobileMenu);
-      if (document.readyState === "complete") {
-        setupMobileMenu();
-      }
-    </script>
     <slot name="extra-scripts" />
     <ContactModal lang={activeLocale} />
   </body>

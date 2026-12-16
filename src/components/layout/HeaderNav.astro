@@ -1,0 +1,107 @@
+---
+interface NavigationDictionary {
+  about: string;
+  stack: string;
+  ai: string;
+  services: string;
+  portfolio: string;
+  blog: string;
+  switchLanguageLabel: string;
+  contactCta: string;
+}
+
+interface Props {
+  langPath: string;
+  switchLanguageUrl: string;
+  navigationCopy: NavigationDictionary;
+}
+
+const { langPath, switchLanguageUrl, navigationCopy } = Astro.props;
+---
+
+<header class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href={langPath} class="logo">
+      <img src="/logo.webp" alt="BRACODEV" width="140" />
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href={`${langPath}#about`}>{navigationCopy.about}</a>
+      <a href={`${langPath}#skills`}>{navigationCopy.stack}</a>
+      <a href={`${langPath}#ai`}>{navigationCopy.ai}</a>
+      <a href={`${langPath}#what-i-build`}>{navigationCopy.services}</a>
+      <a href={`${langPath}/portfolio`}>{navigationCopy.portfolio}</a>
+      <a href={`${langPath}/blog`}>{navigationCopy.blog}</a>
+    </nav>
+
+    <div
+      class="mobile-menu-actions"
+      style="display: flex; align-items: center; gap: 1rem;"
+    >
+      <a href={switchLanguageUrl} class="lang-btn">
+        {navigationCopy.switchLanguageLabel}
+      </a>
+      <a
+        href="mailto:hi@braco.dev"
+        class="btn btn-primary nav-cta-btn"
+        data-open-contact-modal
+      >
+        {navigationCopy.contactCta}
+      </a>
+      <button
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="navLinks"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  function initializeMobileNavigationMenu() {
+    const menuToggleButton = document.getElementById("mobileMenuBtn");
+    const navigationLinksContainer = document.getElementById("navLinks");
+
+    if (!menuToggleButton || !navigationLinksContainer) {
+      return;
+    }
+
+    menuToggleButton.addEventListener("click", function () {
+      const isMenuExpanded =
+        navigationLinksContainer.classList.toggle("mobile-open");
+      menuToggleButton.classList.toggle("active");
+      menuToggleButton.setAttribute("aria-expanded", String(isMenuExpanded));
+
+      const anchorItems = navigationLinksContainer.querySelectorAll("a");
+      if (isMenuExpanded) {
+        anchorItems.forEach(function (anchorElement, itemIndex) {
+          anchorElement.style.animation = "none";
+          anchorElement.offsetHeight;
+          anchorElement.style.animation =
+            "linkIn 0.3s ease-out " + itemIndex * 0.05 + "s both";
+        });
+      }
+    });
+
+    navigationLinksContainer
+      .querySelectorAll("a")
+      .forEach(function (anchorElement) {
+        anchorElement.addEventListener("click", function () {
+          navigationLinksContainer.classList.remove("mobile-open");
+          menuToggleButton.classList.remove("active");
+          menuToggleButton.setAttribute("aria-expanded", "false");
+        });
+      });
+  }
+
+  document.addEventListener("astro:page-load", initializeMobileNavigationMenu);
+  if (document.readyState === "complete") {
+    initializeMobileNavigationMenu();
+  }
+</script>
