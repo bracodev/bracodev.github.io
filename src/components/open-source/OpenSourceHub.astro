@@ -311,6 +311,11 @@ const activeCopy = hubCopy[currentLocale] ?? hubCopy.en;
           return;
         }
 
+        window.dataLayer.push({
+          event: "copy_install_command",
+          repository: repositorySlug,
+        });
+
         await navigator.clipboard.writeText(commandToCopy);
         buttonElement.textContent = copiedLabel;
 
